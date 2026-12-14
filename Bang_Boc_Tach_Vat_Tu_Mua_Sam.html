@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bảng Bóc Tách Khối Lượng Vật Tư – Đường Ống &amp; Dự Toán Giá Thị Trường — Nhà 2 Tầng Lô Góc 45°</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; font-size: 10.5px; }
+      .card-sec { break-inside: avoid; box-shadow: none !important; border: 1px solid #94a3b8 !important; }
+    }
+    tr.bought td { opacity: 0.55; background: #f0fdf4; }
+    tr.bought td.item-name { text-decoration: line-through; }
+    .num-input { width: 100%; text-align: right; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 2px 6px; font-weight: 700; }
+    .num-input:focus { outline: 2px solid #0d9488; background: #fff; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen p-3 sm:p-6 font-sans">
+  <div class="max-w-6xl mx-auto space-y-4">
+    <!-- HEADER -->
+    <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <div class="text-xs font-bold text-teal-700 uppercase tracking-wider">Hồ sơ Bóc tách Khối lượng &amp; Dự toán Thị trường · Cập nhật: 14/12/2026</div>
+        <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5">💰 Bảng Bóc Tách Tất Cả Đường Ống – Vật Tư – Thiết Bị &amp; Dự Toán Chi Phí</h1>
+        <p class="text-xs text-slate-600 mt-0.5">Nhà 2 Tầng Lô Góc 45° (12,00 × 4,31 m · Bạn có thể sửa trực tiếp <strong>Số lượng / Đơn giá</strong> để tự động tính lại Tổng dự toán theo đại lý địa phương, và tích chọn mục Đã mua!)</p>
+      </div>
+      <div class="no-print flex flex-wrap items-center gap-2">
+        <button onclick="window.print()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-teal-700 hover:bg-teal-800 text-white shadow-sm transition">🖨️ In A4 / Xuất PDF Dự toán</button>
+        <a href="Ban_Ve_Thi_Cong_2D_Tang_1.html" class="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white transition">📐 Xem 4 Bản vẽ 2D (Khung A4)</a>
+        <a href="Nha_2_Tang_3D_Chia_Se.html" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-900 text-white transition">🏠 Mở File 3D Tổng hợp (1 HTML)</a>
+      </div>
+    </div>
+
+    <!-- SUMMARY CARDS -->
+    <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+      <div class="bg-white rounded-2xl p-3.5 border border-teal-200 shadow-sm">
+        <div class="text-[11px] font-bold text-slate-500 uppercase">Tổng Vật tư – Đường ống – Thiết bị</div>
+        <div id="sum-materials" class="text-xl font-extrabold text-teal-800 mt-1">0 đ</div>
+        <div class="text-[10.5px] text-slate-500 mt-0.5">6 nhóm hạng mục chi tiết bên dưới</div>
+      </div>
+      <div class="bg-white rounded-2xl p-3.5 border border-emerald-200 shadow-sm">
+        <div class="text-[11px] font-bold text-slate-500 uppercase">Đã tích chọn mua</div>
+        <div id="sum-bought" class="text-xl font-extrabold text-emerald-700 mt-1">0 đ</div>
+        <div id="cnt-bought" class="text-[10.5px] text-emerald-700 mt-0.5">0 hạng mục đã mua</div>
+      </div>
+      <div class="bg-white rounded-2xl p-3.5 border border-amber-200 shadow-sm">
+        <div class="text-[11px] font-bold text-slate-500 uppercase">Còn lại cần mua</div>
+        <div id="sum-remain" class="text-xl font-extrabold text-amber-700 mt-1">0 đ</div>
+        <div class="text-[10.5px] text-slate-500 mt-0.5">Tự động trừ các mục đã tích</div>
+      </div>
+      <div class="bg-slate-900 text-white rounded-2xl p-3.5 shadow-sm">
+        <div class="text-[11px] font-bold text-teal-300 uppercase">Dự toán Chìa khóa trao tay (+Nhân công)</div>
+        <div id="sum-turnkey" class="text-xl font-extrabold text-white mt-1">0 đ</div>
+        <div class="text-[10.5px] text-slate-300 mt-0.5">Gồm ~185 tr nhân công &amp; 5% dự phòng</div>
+      </div>
+    </div>
+
+    <!-- TABLES RENDERED FROM STRUCTURED DATA -->
+    <div id="bom-sections" class="space-y-4 text-xs"></div>
+  </div>
+
+  <script>
+    var SECTIONS = [
+      {
+        id: 'sec1',
+        title: 'I. Toàn bộ Hệ thống Đường ống Cấp – Thoát nước, 2 Bể ngầm, Téc 1500L, Hộp Bơm & 3 ĐH Nước Wi-Fi',
+        color: 'sky',
+        items: [
+          { k: 'p1', name: 'Téc nước Inox Sơn Hà 1500L LẮP ĐỨNG (SHD1500-F1180: Ø1.180×1.500mm, chân đế tròn Inox chống bão)', unit: 'Bộ', qty: 1, price: 5650000, note: 'Lắp đứng trên sàn BTCT nóc WC P1 tiết kiệm diện tích, chừa thềm bảo trì 64cm' },
+          { k: 'p2', name: 'Máy bơm ly tâm hút sâu bể ngầm 370W + Vật tư xây Hộp bơm cách âm nắp đá Granite dưới gầm thấp Vế 1 (x=4,80m)', unit: 'Cụm', qty: 1, price: 2450000, note: 'Đặt gọn dưới gầm thấp Vế 1, giải phóng 100% lối đi gầm cao Vế 2' },
+          { k: 'p3', name: 'Bơm tăng áp điện tử mini 200W dưới bụng Téc + Phao điện nổi Radar ST-70AB + Phao cơ đồng bể ngầm Ø27', unit: 'Cụm', qty: 1, price: 1980000, note: 'Đấu vào Công tơ Điện Chung CT-CHUNG' },
+          { k: 'p4', name: 'Đồng hồ nước điện tử thông minh Wi-Fi DN15 (Ø21) + Đủ 2 Van khóa bi đồng & 2 Rắc-co mỗi đồng hồ + Tủ hộp cánh kính mở sát trục ống Téc 1500L', unit: 'Bộ', qty: 3, price: 1350000, note: 'Đặt ngay sát trục ống Téc tiết kiệm >10m ống; mở cánh 105° xem chi tiết' },
+          { k: 'p5', name: 'Ống cấp nước lạnh PPR Tiền Phong (3 cây Ø32 · 7 cây Ø25 · 16 cây Ø20 × 4m — Đã rút gọn nhờ đặt hộp ĐH nước sát Téc!)', unit: 'Cây 4m', qty: 26, price: 135000, note: 'Đi ngầm 100% vuông góc qua Van khóa tổng gắn trong tường từng WC' },
+          { k: 'p6', name: 'Ống cấp nước nóng chịu nhiệt PPR PN20 Ø20 (sọc đỏ, cây 4m)', unit: 'Cây 4m', qty: 8, price: 155000, note: 'Cấp 3 WC & Vòi bếp đôi Tầng 1' },
+          { k: 'p7', name: 'Phụ kiện hàn nhiệt PPR (Cút, Tê, Cút ren trong đồng, Rắc-co, Chõ bơm Inox bể ngầm)', unit: 'Cái', qty: 72, price: 22000, note: 'Ren đồng đúc dày chống rò âm tường' },
+          { k: 'p8', name: 'Ống thoát phân Xí bệt uPVC Ø110 dày ≥3,2mm (Đi phân tầng dưới -0,68..-0,78m không chạm ống nước xám + Ống chờ hút bùn ngoài ngõ)', unit: 'Cây 4m', qty: 9, price: 245000, note: 'Tách thấp hơn ống nước xám 20cm — 0% va chạm dưới sàn T1!' },
+          { k: 'p9', name: 'Ống thoát nước xám, thoát sàn trần Téc & thoát mưa mái uPVC Ø90 (14 cây) + Ø60 (6 cây) — Đã tách riêng 4 cây ống hút mùi WC Ø110 sang nhóm Thông gió & Điều hòa', unit: 'Cây 4m', qty: 20, price: 155000, note: 'Ống thoát mưa dừng cao cách nền 14cm; thoát sàn trần Téc đi thẳng xuống HKT1' },
+          { k: 'p10', name: 'Phụ kiện uPVC 100% Cút lơi 45° & Tê Y 45°, Nút bịt ren Inox Ø114 (hút bể phốt ngoài ngõ), Đai Inox ôm ống, Keo Tiền Phong', unit: 'Gói', qty: 1, price: 1320000, note: 'Không dùng cút 90° gắt cho đường thoát ngầm' },
+          { k: 'p11', name: '05 Vòi nước Inox 304 (3 ban công + 1 máy giặt + 1 vòi rửa bổ sung ngoài ngõ x=1,82m) + 01 Van khóa ĐỎ trong Bếp + 03 Van khóa tổng âm tường trong 3 WC', unit: 'Gói', qty: 1, price: 1850000, note: 'Mỗi phòng có 1 Van khóa nước tổng gắn ngay trong tường WC cực dễ khóa!' }
+        ]
+      },
+      {
+        id: 'sec2',
+        title: 'II. Thiết bị Vệ sinh 3 Phòng WC (Bệt 1 khối, Vòi xịt, Gương trắng LED, Lô cuốn giấy Inox & 3 Bình NL)',
+        color: 'cyan',
+        items: [
+          { k: 'w1', name: 'Bồn cầu sứ 1 khối xả nhấn đôi (680×380×720mm Viglacera/Inax) + Van chữ T chia 2 ngả + Bộ Vòi xịt vệ sinh cầm tay Inox 304', unit: 'Bộ', qty: 3, price: 2250000, note: 'Đủ vòi xịt vệ sinh dây mềm Inox + đế gá tường cạnh cả 3 bồn cầu' },
+          { k: 'w2', name: 'Chậu rửa Lavabo sứ + Vòi nóng lạnh + Xi-phông + Kệ kính + GƯƠNG TRÁNG BẠC MÀU TRẮNG SÁNG BÓNG VIỀN LED', unit: 'Bộ', qty: 3, price: 1250000, note: 'Gương phôi Bỉ trắng sáng, không bị đen hay ố mốc' },
+          { k: 'w3', name: 'Hộp Lô cuốn giấy vệ sinh Inox 304 có nắp che chắn nước & kệ phẳng để điện thoại (cạnh bồn cầu)', unit: 'Cái', qty: 3, price: 125000, note: 'Lắp cao 0,64m vùng khô ngay tầm tay cạnh 3 bồn cầu' },
+          { k: 'w4', name: 'Bộ vòi hoa sen cầm tay Inox 304 nóng lạnh + Đế gá tay sen gắn tường nhỏ gọn (không dùng trụ cao) + Vòi thấp 0,48m + Móc áo 5 chấu', unit: 'Bộ', qty: 3, price: 730000, note: 'Đế gá tường gọn bền chuẩn thực tế cho cả 3 phòng WC' },
+          { k: 'w6', name: 'Bình nóng lạnh gián tiếp 20L ngang (Ariston/Rossi Slim ELCB) + 03 Thanh đá Granite gờ chắn nước cửa WC cao 4,5cm', unit: 'Bộ', qty: 3, price: 2033333, note: 'Bình WC T1 cấp nước nóng chung sang Bếp T1' }
+        ]
+      },
+      {
+        id: 'sec_hvac',
+        title: 'II-B. Hệ thống Thông gió Hút mùi Nhà vệ sinh – Bếp & Điều hòa Không khí (HVAC)',
+        color: 'sky',
+        items: [
+          { k: 'hv1', name: 'Ống thông gió hút mùi 3 Nhà vệ sinh uPVC Ø110 & ống hút mùi Bếp + Đai treo Inox cố định tuyến ống', unit: 'Cây 4m', qty: 4, price: 155000, note: 'Tách độc lập khỏi hệ ống thoát nước (bật/tắt theo nhóm Thông gió & Điều hòa)' },
+          { k: 'w5', name: 'Quạt hút mùi đồng trục chuyên nối ống tròn Ø110 (Hon&Guan HF-100P có van 1 chiều) + 04 Chụp thông gió Inox chắn mưa ngoài tường (3 WC + 1 Bếp)', unit: 'Bộ', qty: 3, price: 435000, note: 'Đẩy thẳng xuyên tường ra chụp lá chớp Inox ngoài ngõ' },
+          { k: 'e7', name: 'Điều hòa Inverter 9.000 BTU (P1 & P2) + Giá chữ L bắt trên mảng tường gạch đặc (0% che cửa sổ) + Ống đồng bảo ôn', unit: 'Bộ', qty: 2, price: 8650000, note: 'Xếp chung nhóm Thông gió & Điều hòa cùng hệ ống hút mùi WC' }
+        ]
+      },
+      {
+        id: 'sec3',
+        title: 'III. Hệ thống Điện chịu tải lớn Khu Bếp (2 Lộ cáp 2×6.0), Ổ cắm Ban công IP66, Tủ cánh mở & Camera 360°',
+        color: 'amber',
+        items: [
+          { k: 'e1', name: 'Tủ điện tổng MSB-B4 cánh kính mở 2 bên + MCCB 63A + Chống sét + 04 Công tơ điện tử Wi-Fi 63A + Router Wi-Fi', unit: 'Cụm', qty: 1, price: 5400000, note: 'Mở cánh 105° xem chi tiết; chốt kWh qua điện thoại' },
+          { k: 'e2', name: '03 Tủ nhánh cánh mở (DB-T1 12 cực; DB-P1, DB-P2 8 cực) + 02 Aptomat 40A cho 2 Lộ Bếp T1 + 05 RCBO chống giật + 12 MCB', unit: 'Cụm', qty: 1, price: 3650000, note: 'Tách Bếp T1 thành 2 lộ 40A độc lập chịu tải 14–15 kW' },
+          { k: 'e3', name: 'Cáp đồng Cadivi chịu tải lớn: 2×10.0mm² tổng T1 (25m) + 2×6.0mm² cho 2 Lộ Bếp & Trục P1-P2 (110m) + 2×2.5 (260m) + 2×1.5 (200m) + Ống gen', unit: 'Gói', qty: 1, price: 11850000, note: 'Đảm bảo cắm thêm 3–4 Bếp từ đơn khi đông khách không nóng dây' },
+          { k: 'e4', name: '05 Ổ cắm đôi chịu tải 20A chuyên cắm Bếp từ phụ + Aptomat 40A bếp đôi + Aptomat 25A lò + 22 Ổ cắm phòng + 12 Công tắc (2 công tắc cầu thang 2 chiều)', unit: 'Gói', qty: 1, price: 3950000, note: 'Rải đủ bàn góc, trái chậu, giữa bếp, phải bếp & bàn soạn phụ' },
+          { k: 'e5', name: 'Ổ cắm đôi ngoài trời có nắp chụp mũ che chống mưa hắt chuẩn IP66 (lắp cả 2 mặt Ban công T2)', unit: 'Bộ', qty: 3, price: 190000, note: 'Chống mưa tạt 100% tại Ban công P1, Sảnh & Mặt tiền vát hướng Tây' },
+          { k: 'e6', name: 'Hệ thống đèn LED (07 tấm Panel 600×600 40W T2 + 14 đèn LED trần/cầu thang/WC)', unit: 'Bộ', qty: 21, price: 195238, note: 'Ánh sáng trung tính 4000K' },
+          { k: 'e8', name: 'Hệ thống 06 Camera (CAM-01 PTZ quay quét 360° Cửa cuốn + 05 Cam IP + 06 Thẻ nhớ MicroSD gắn liền trên Cam) + Đầu ghi NVR PoE + HDD 2TB + LCD 14"', unit: 'Hệ', qty: 1, price: 9550000, note: 'Lưu kép Thẻ nhớ gắn trên Cam & Đầu ghi PoE; xem nhanh qua Wi-Fi không giật' }
+        ]
+      },
+      {
+        id: 'sec4',
+        title: 'IV. Hệ Cửa Tận dụng sẵn có (4 bộ), Cửa cuốn tự động, Cửa nhôm kính & Rèm 3D',
+        color: 'teal',
+        items: [
+          { k: 'c1', name: 'Phụ kiện lắp 01 Cửa gỗ đôi tận dụng (1.197×2.205mm mặt tiền P2) & 03 Cửa nhôm NVS tận dụng (3 WC): Khuôn gỗ, bản lề Inox, keo', unit: 'Gói', qty: 1, price: 1650000, note: 'Tận dụng 4 bộ cửa có sẵn tiết kiệm ~12 triệu' },
+          { k: 'c2', name: 'Cửa cuốn tự động khe thoáng cửa chính T1 (3,60×2,65m) + Mô-tơ + Bộ lưu điện UPS', unit: 'Bộ', qty: 1, price: 19800000, note: 'Lắp mặt trong tường mặt tiền' },
+          { k: 'c3', name: 'Cửa kính cường lực 10mm trượt 4 cánh trong cửa chính T1 (9,54 m²)', unit: 'm²', qty: 9.54, price: 1350105, note: 'Giữ nhiệt điều hòa & cách âm bụi' },
+          { k: 'c4', name: 'Toàn bộ Cửa đi & Cửa sổ Nhôm hệ kính an toàn T1–T2 (CS PK 1,8×1,3m; CS Bếp kính 1 chiều + song sắt; Cửa ngách; 2 Cửa lùa T2; Tổ hợp cửa Ban công T2)', unit: 'm²', qty: 20, price: 1180000, note: 'CS Bếp kéo ngang kính phản quang 1 chiều kín đáo' },
+          { k: 'c5', name: '08 Bộ Rèm vải xếp ly cản nắng + Thanh suốt & 01 Mành tre khu phơi T2', unit: 'Gói', qty: 1, price: 4520000, note: 'Lắp đầy đủ các cửa sổ & cửa ban công' },
+          { k: 'c6', name: 'Rèm nhựa PVC trong suốt dày 2,0mm hệ kéo xếp trượt bi nam châm từ tính ngăn lạnh điều hòa & ngăn mùi Bếp – Phòng khách (dưới Dầm DC2: 3,87×3,20m)', unit: 'm²', qty: 12.38, price: 340000, note: 'Kéo ra ngăn lạnh ĐH & mùi nấu ăn 100%; không dùng xếp gọn 32cm sát cột C3' }
+        ]
+      },
+      {
+        id: 'sec5',
+        title: 'V. Khung sắt Mái tôn PU, Máng xối Inox chữ U rỗng, 8 Cột trụ đỡ Ban công + Giàn dây leo 2 mặt & Trần T2',
+        color: 'indigo',
+        items: [
+          { k: 'r1', name: 'Thép hộp mạ kẽm Hòa Phát làm Vì kèo & Xà gồ mái (16 cây 50×100 · 2 cây 60×120 · 18 cây 40×80 · 6 cây 30×60) + Giằng bão chữ X', unit: 'Cây 6m', qty: 42, price: 395000, note: 'Gác trên đỉnh tường 3,15m, thoáng trên Téc 1500L' },
+          { k: 'r2', name: 'Tôn lạnh xốp cách âm chống nóng PU 3 lớp dày 0,45mm mặt dưới bạc + Úp nóc & Vít chống dột EPDM', unit: 'm²', qty: 66, price: 215000, note: 'Lợp 2 mặt mái giao nhau chuẩn lô góc 45°' },
+          { k: 'r3', name: 'Máng xối Inox 304 dập chữ U rỗng lòng sâu 12cm (cả mặt 8m & mái tam giác mặt tiền vát) + 04 Hộp phễu lỗ thu lõm có rọ chắn rác', unit: 'md', qty: 13.8, price: 339855, note: 'Máng chữ U rỗng lòng thật thoát mưa cực nhanh' },
+          { k: 'r4', name: 'Cửa nắp thăm mái vuông 650×650mm Inox gờ cao 15cm, yếm thượng lưu, ty thủy lực, Khuyên móc dây an toàn D-Ring & Thang sắt thăm Téc', unit: 'Cụm', qty: 1, price: 4250000, note: 'Chống dột tuyệt đối 100%' },
+          { k: 'r5', name: 'Hệ 03 Cột trụ góc đỡ chính Ban công T2 (2 góc biên + 1 góc giữa) + Xà giàn thép hộp + 03 Bồn chậu đất lớn (~170L) trên khung giá thép ngoài mép lan can + Cây dây leo nhiều hoa lá phủ mát 2 mặt ban công', unit: 'Hệ', qty: 1, price: 7850000, note: 'Chỉ 3 cột góc thoáng đẹp, bồn đất lớn đua ngoài nên lối đi ban công thoáng 100%!' },
+          { k: 'r6', name: 'Hệ Trần thả thạch cao Vĩnh Tường 600×600×9mm (Phòng 1, Phòng 2 & Sảnh T2 cao +2,82m, gồm ô nắp thăm trần)', unit: 'm²', qty: 31.5, price: 189524, note: 'Không lắp trần giả trong 3 WC' }
+        ]
+      },
+      {
+        id: 'sec6',
+        title: 'VI. Xây thô – Kết cấu Dầm Cột BTCT, Nắp thăm Inox, Đá ốp lát 600×600 & Tủ bếp – Nội thất cho thuê',
+        color: 'rose',
+        items: [
+          { k: 'b1', name: 'Bê tông thương phẩm M250/M300 (7 Cột chính T1-T2, Hệ Dầm Sàn T2, Cầu thang 21 bậc, Cột góc CB1-CB2, Khung đỡ Téc & Sàn WC)', unit: 'm³', qty: 16.5, price: 1380000, note: 'Hạ cốt sàn ban công T2 thấp hơn trong phòng 5,5cm' },
+          { k: 'b2', name: 'Cốt thép Hòa Phát CB300/CB400 (gồm thép râu chờ nâng tầng & khoan cấy Hilti đài móng CB1-CB2) + Cốp pha & Chống thấm Sika 2 bể ngầm, 3 WC', unit: 'Tấn', qty: 2.35, price: 19200000, note: 'Kiểm toán chịu lực chuẩn TCVN 5574:2018' },
+          { k: 'b3', name: 'Gạch xây tường T1-T2 & chèn kín đáy mái tôn chống chuột (15.000 viên) + 8,5 tấn Xi măng + 28m³ Cát/Đá + Sơn bả hoàn thiện', unit: 'Gói', qty: 1, price: 49800000, note: 'Xây bít kín khe xà gồ chống chuột, chim bọ' },
+          { k: 'b4', name: '02 Nắp thăm âm sàn Inox 304 lát đá 600×600 kín mùi + 13,2md Rãnh thoát Inox ban công + 12 Phễu thu sàn/mưa + 01 Bẫy mỡ Inox 30L bếp T1', unit: 'Gói', qty: 1, price: 6850000, note: 'Nắp thăm khớp khít lưới gạch lát sàn 600×600' },
+          { k: 'b5', name: 'Gạch lát nền Tầng 1 loại 60×60 cm (Porcelain 600×600mm), Gạch ban công 400×400, Gạch 3 WC & Đá Granite cầu thang 21 bậc + Tam cấp & Dốc xe máy 25cm LỒI', unit: 'm²', qty: 155, price: 295000, note: 'Gạch lát T1 khổ 60×60cm; dốc xe máy làm lồi thẳng hàng đỉnh mũi bậc đá' },
+          { k: 'b6', name: 'Hệ Tủ bếp chữ L Tầng 1 (3,0×2,68m MDF chống ẩm + Đá bàn bếp + Chậu đôi Inox âm sâu 22cm + Vòi nóng lạnh + Bếp từ đôi + Hút mùi)', unit: 'Bộ', qty: 1, price: 31500000, note: 'Dư mặt bàn cắm thêm Bếp từ phụ khi đông khách' },
+          { k: 'b7', name: '02 Cụm Bàn bếp mini P1 & P2 Tầng 2 (Tủ dưới mặt đá 1,14×0,48m + Chậu đơn âm 18cm + Giá bát Inox 78×48cm + Bếp đơn + Tủ lạnh mini 90L)', unit: 'Cụm', qty: 2, price: 8250000, note: 'Tiện nghi khép kín cho 2 phòng thuê T2' },
+          { k: 'b8', name: '01 Máy giặt cửa ngang 9kg Sảnh chung T2 + Nội thất 2 phòng thuê T2 (2 Giường, 2 Tủ áo, 2 Bàn làm việc) & Bàn trà ban công + 02 Cây cảnh cao 1,72m cửa chính', unit: 'Gói', qty: 1, price: 25950000, note: '2 cây cảnh cao cân đối đặt sau cửa cuốn; sẵn sàng khai thác cho thuê ngay' }
+        ]
+      }
+    ];
+
+    var STORAGE_BOUGHT = 'nha2tang_bom_bought_v2';
+    var STORAGE_CUSTOM = 'nha2tang_bom_custom_v2';
+    var boughtMap = {}, customMap = {};
+    try { boughtMap = JSON.parse(localStorage.getItem(STORAGE_BOUGHT) || '{}') || {}; } catch (e) {}
+    try { customMap = JSON.parse(localStorage.getItem(STORAGE_CUSTOM) || '{}') || {}; } catch (e) {}
+
+    function fmtVND(n) {
+      return Math.round(n).toLocaleString('vi-VN') + ' đ';
+    }
+
+    function renderAll() {
+      var wrap = document.getElementById('bom-sections');
+      wrap.innerHTML = '';
+      SECTIONS.forEach(function (sec) {
+        var card = document.createElement('section');
+        card.className = 'card-sec bg-white rounded-2xl p-4 shadow-sm border border-slate-200';
+        var rowsHtml = '';
+        sec.items.forEach(function (it) {
+          var c = customMap[it.k] || {};
+          var q = (typeof c.qty === 'number') ? c.qty : it.qty;
+          var p = (typeof c.price === 'number') ? c.price : it.price;
+          var checked = !!boughtMap[it.k];
+          rowsHtml += '<tr data-k="' + it.k + '" class="' + (checked ? 'bought' : '') + '">' +
+            '<td class="p-2 border text-center"><input type="checkbox" class="cb-buy accent-teal-600 w-4 h-4 cursor-pointer" ' + (checked ? 'checked' : '') + '></td>' +
+            '<td class="p-2 border font-semibold item-name">' + it.name + '</td>' +
+            '<td class="p-2 border text-center">' + it.unit + '</td>' +
+            '<td class="p-1.5 border"><input type="number" step="any" min="0" class="num-input inp-qty" value="' + q + '"></td>' +
+            '<td class="p-1.5 border"><input type="number" step="1000" min="0" class="num-input inp-price" value="' + Math.round(p) + '"></td>' +
+            '<td class="p-2 border text-right font-extrabold text-slate-900 cell-sub">' + fmtVND(q * p) + '</td>' +
+            '<td class="p-2 border text-slate-600">' + it.note + '</td>' +
+          '</tr>';
+        });
+        card.innerHTML =
+          '<div class="flex flex-wrap items-center justify-between gap-2 mb-2">' +
+            '<h2 class="text-sm font-extrabold text-slate-900">' + sec.title + '</h2>' +
+            '<div class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-slate-100 text-teal-800 sec-total" id="tot-' + sec.id + '">0 đ</div>' +
+          '</div>' +
+          '<div class="overflow-x-auto">' +
+            '<table class="w-full border-collapse">' +
+              '<thead class="bg-slate-100 text-slate-700 text-[11px]">' +
+                '<tr>' +
+                  '<th class="p-2 border w-10 text-center">Mua</th>' +
+                  '<th class="p-2 border text-left">Hạng mục Vật tư – Đường ống – Thiết bị</th>' +
+                  '<th class="p-2 border w-16 text-center">ĐVT</th>' +
+                  '<th class="p-2 border w-20 text-right">SL</th>' +
+                  '<th class="p-2 border w-28 text-right">Đơn giá (đ)</th>' +
+                  '<th class="p-2 border w-32 text-right">Thành tiền</th>' +
+                  '<th class="p-2 border w-56 text-left">Ghi chú kỹ thuật</th>' +
+                '</tr>' +
+              '</thead>' +
+              '<tbody>' + rowsHtml + '</tbody>' +
+            '</table>' +
+          '</div>';
+        wrap.appendChild(card);
+      });
+      bindEvents();
+      recalcTotals();
+    }
+
+    function bindEvents() {
+      document.querySelectorAll('tr[data-k]').forEach(function (tr) {
+        var k = tr.getAttribute('data-k');
+        var cb = tr.querySelector('.cb-buy');
+        var iq = tr.querySelector('.inp-qty');
+        var ip = tr.querySelector('.inp-price');
+        cb.addEventListener('change', function () {
+          boughtMap[k] = cb.checked;
+          tr.classList.toggle('bought', cb.checked);
+          try { localStorage.setItem(STORAGE_BOUGHT, JSON.stringify(boughtMap)); } catch (e) {}
+          recalcTotals();
+        });
+        function onNumChange() {
+          var q = Math.max(0, parseFloat(iq.value) || 0);
+          var p = Math.max(0, parseFloat(ip.value) || 0);
+          customMap[k] = { qty: q, price: p };
+          tr.querySelector('.cell-sub').textContent = fmtVND(q * p);
+          try { localStorage.setItem(STORAGE_CUSTOM, JSON.stringify(customMap)); } catch (e) {}
+          recalcTotals();
+        }
+        iq.addEventListener('input', onNumChange);
+        ip.addEventListener('input', onNumChange);
+      });
+    }
+
+    function recalcTotals() {
+      var grandMat = 0, grandBought = 0, cntB = 0;
+      SECTIONS.forEach(function (sec) {
+        var secSum = 0;
+        sec.items.forEach(function (it) {
+          var c = customMap[it.k] || {};
+          var q = (typeof c.qty === 'number') ? c.qty : it.qty;
+          var p = (typeof c.price === 'number') ? c.price : it.price;
+          var sub = q * p;
+          secSum += sub;
+          grandMat += sub;
+          if (boughtMap[it.k]) {
+            grandBought += sub;
+            cntB++;
+          }
+        });
+        var elSec = document.getElementById('tot-' + sec.id);
+        if (elSec) elSec.textContent = 'Cộng nhóm: ' + fmtVND(secSum);
+      });
+      document.getElementById('sum-materials').textContent = fmtVND(grandMat);
+      document.getElementById('sum-bought').textContent = fmtVND(grandBought);
+      document.getElementById('cnt-bought').textContent = cntB + ' hạng mục đã mua';
+      document.getElementById('sum-remain').textContent = fmtVND(Math.max(0, grandMat - grandBought));
+      var turnkey = (grandMat + 185000000) * 1.05;
+      document.getElementById('sum-turnkey').textContent = '~' + fmtVND(Math.round(turnkey / 100000) * 100000);
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
