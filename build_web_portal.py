@@ -16,7 +16,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 
 VIEW_ONLY_GUARD_SCRIPT = """
 <style>
-  .only-owner-download, #quick-webpublish, a[download], button[onclick*="print"] {
+  .only-owner-download, .only-owner-print, #quick-webpublish, #btn-open-2d-hub, #btn-sidebar-open-2d-hub, #hub-2d-dialog, a[download], button[onclick*="print"] {
     display: none !important;
   }
 </style>
@@ -41,8 +41,15 @@ VIEW_ONLY_GUARD_SCRIPT = """
 
 
 def inject_guard(html_str: str) -> str:
+    # Loại bỏ gói nhúng 2D/PDF tải về khỏi bản Cổng Web Chỉ Xem để không tăng dung lượng & khóa tải file gốc
+    cleaned = re.sub(
+        r'<!-- === EMBEDDED_2D_BUNDLE_START === -->.*?<!-- === EMBEDDED_2D_BUNDLE_END === -->\s*',
+        '',
+        html_str,
+        flags=re.S,
+    )
     # Xóa các thẻ <a ... download="..."> trong bản khách chỉ xem
-    cleaned = re.sub(r'<a\b[^>]*\bdownload="[^"]*"[^>]*>.*?</a>', '', html_str, flags=re.S)
+    cleaned = re.sub(r'<a\b[^>]*\bdownload="[^"]*"[^>]*>.*?</a>', '', cleaned, flags=re.S)
     if "</head>" in cleaned:
         return cleaned.replace("</head>", VIEW_ONLY_GUARD_SCRIPT + "\n</head>", 1)
     return VIEW_ONLY_GUARD_SCRIPT + cleaned
@@ -129,7 +136,7 @@ def main():
     <div class="brand">🌐 Hồ Sơ Trực Tuyến — Nhà 2 Tầng 12,0×4,31m</div>
     <div class="tabs">
       <button type="button" class="tab-btn active" data-tab="3d">🏠 Mô hình 3D 360°</button>
-      <button type="button" class="tab-btn" data-tab="2d">📐 Bản vẽ 2D (4 Tờ A4)</button>
+      <button type="button" class="tab-btn" data-tab="2d">📐 Bản vẽ 2D (16 Tờ A4)</button>
       <button type="button" class="tab-btn" data-tab="boq">💰 Dự toán Vật tư</button>
     </div>
     <div class="badge-ro">🔒 Chế độ Chỉ xem trực tuyến</div>
@@ -146,6 +153,55 @@ def main():
         '2d': '{b64_2d}',
         'boq': '{b64_boq}'
       }};
+      var STATE_PREFIX = '__NHA2TANG_STATE__:';
+      var STATE_KEYS = ['nha2tang_view_state_v1', 'nha2tang_2d_view_all16_v1'];
+      var TAB_KEY = 'nha2tang_portal_tab_v1';
+      var stateBag = {{}};
+      // Đồng bộ toàn bộ trạng thái 3D & 2D giữa localStorage và window.name để các iframe blob: đọc tức thì khi nhấn F5
+      try {{
+        if (window.name && window.name.indexOf(STATE_PREFIX) === 0) {{
+          stateBag = JSON.parse(window.name.slice(STATE_PREFIX.length)) || {{}};
+        }}
+      }} catch (eBag) {{ stateBag = {{}}; }}
+      try {{
+        for (var si = 0; si < STATE_KEYS.length; si++) {{
+          var sk = STATE_KEYS[si];
+          var rawS = window.localStorage.getItem(sk);
+          if (rawS) stateBag[sk] = JSON.parse(rawS);
+        }}
+        for (var li = 0; li < window.localStorage.length; li++) {{
+          var lk = window.localStorage.key(li);
+          if (lk && lk.indexOf('nha2tang_') === 0 && lk !== TAB_KEY) {{
+            try {{ stateBag[lk] = JSON.parse(window.localStorage.getItem(lk)); }} catch (eLP) {{}}
+          }}
+        }}
+      }} catch (eSync) {{}}
+      function syncBagToName() {{
+        try {{
+          var serialized = STATE_PREFIX + JSON.stringify(stateBag);
+          window.name = serialized;
+          ['3d', '2d', 'boq'].forEach(function (k) {{
+            var fr = document.getElementById('frame-' + k);
+            if (fr) {{
+              try {{ fr.name = serialized; }} catch (eFr) {{}}
+            }}
+          }});
+        }} catch (eSer) {{}}
+      }}
+      syncBagToName();
+      window.addEventListener('message', function (ev) {{
+        var d = ev && ev.data;
+        if (!d || typeof d !== 'object') return;
+        if (d.type === 'nha2tang_save_view_state' && d.key && typeof d.json === 'string') {{
+          try {{ window.localStorage.setItem(d.key, d.json); }} catch (e1) {{}}
+          try {{ stateBag[d.key] = JSON.parse(d.json); }} catch (eP) {{}}
+          syncBagToName();
+        }} else if (d.type === 'nha2tang_clear_view_state' && d.key) {{
+          try {{ window.localStorage.removeItem(d.key); }} catch (e2) {{}}
+          delete stateBag[d.key];
+          syncBagToName();
+        }}
+      }});
       var loaded = {{}};
       function decodeUtf8(b64) {{
         var bin = atob(b64);
@@ -154,6 +210,7 @@ def main():
         return new TextDecoder('utf-8').decode(bytes);
       }}
       function showTab(key) {{
+        try {{ window.localStorage.setItem(TAB_KEY, key); }} catch (eTab) {{}}
         document.querySelectorAll('.tab-btn').forEach(function (b) {{
           b.classList.toggle('active', b.getAttribute('data-tab') === key);
         }});
@@ -164,6 +221,7 @@ def main():
           fr.classList.toggle('active', isAct);
           if (isAct && !loaded[k]) {{
             loaded[k] = true;
+            try {{ fr.name = window.name || ''; }} catch (eFN) {{}}
             var blob = new Blob([decodeUtf8(PAYLOADS[k])], {{ type: 'text/html;charset=utf-8' }});
             fr.src = URL.createObjectURL(blob);
           }}
@@ -180,7 +238,12 @@ def main():
         }}
       }}, true);
       document.addEventListener('contextmenu', function (e) {{ e.preventDefault(); }});
-      showTab('3d');
+      var initTab = '3d';
+      try {{
+        var st = window.localStorage.getItem(TAB_KEY);
+        if (st === '3d' || st === '2d' || st === 'boq') initTab = st;
+      }} catch (eInitTab) {{}}
+      showTab(initTab);
     }})();
   </script>
 </body>

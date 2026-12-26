@@ -170,7 +170,12 @@ window.House3D.modules = window.House3D.modules || {};
 
         // Gương soi tráng bạc MÀU TRẮNG SÁNG BÓNG bo khung sứ trắng + Viền đèn LED ấm + Kệ kính để bàn chải dưới gương
         lg.add(h.createBox(w, 0.012, 0.11, 0, 1.04, 0.055, mats.glass, true)); // Kệ kính để cốc đánh răng
-        lg.add(h.createBox(w + 0.024, 0.624, 0.014, 0, 1.44, 0.009, mats.warmLamp, false)); // Viền LED hắt sáng sau gương
+        var mirrorLedMat = mats.warmLamp.clone();
+        var mirrorLedMesh = h.createBox(w + 0.024, 0.624, 0.014, 0, 1.44, 0.009, mirrorLedMat, false); // Viền LED hắt sáng sau gương
+        lg.add(mirrorLedMesh);
+        ctx.refs.wcMirrorLeds = ctx.refs.wcMirrorLeds || {};
+        var wcKey = (parent === sanT1Group) ? 'WC-T1' : ((x < 5.0) ? 'WC-P1' : 'WC-P2');
+        ctx.refs.wcMirrorLeds[wcKey] = mirrorLedMat;
         lg.add(h.createBox(w, 0.60, 0.018, 0, 1.44, 0.016, mats.ceramic, true));            // Khung viền gương màu trắng sạch sáng
         lg.add(h.createBox(w - 0.024, 0.576, 0.022, 0, 1.44, 0.019, mats.mirrorWhite || mats.ceramic, false)); // Mặt gương trắng sáng bóng (không bị đen!)
 
@@ -380,25 +385,25 @@ window.House3D.modules = window.House3D.modules || {};
       buildWcFloorDrainGrate(sanT1Group, 0.38, 0.020, 1.12);
 
       // =====================================================================
-      // 2. LẮP ĐẶT THIẾT BỊ WC PHÒNG 1 TẦNG 2 (Lọt lòng 1.020 × 1.860 mm · Chia rõ khu Khô -> Ướt)
+      // 2. LẮP ĐẶT THIẾT BỊ WC PHÒNG 1 TẦNG 2 (Lọt lòng 1.220 × 1.860 mm · Chia rõ khu Khô -> Ướt)
       // =====================================================================
       buildRealisticLavabo(sanT2Group, 4.12, 0.018, 1.62, -Math.PI / 2, 0.45);
       buildRealisticToilet(sanT2Group, 4.12, 0.018, 0.98, -Math.PI / 2);
       buildToiletPaperHolder(sanT2Group, 4.12, 0.018, 1.29, -Math.PI / 2); // Lô cuốn giấy Inox cạnh bồn cầu vùng khô WC Phòng 1
-      buildRealisticRainShower(sanT2Group, 3.58, 0.018, 0.15, 0);
-      // Móc treo quần áo Inox 5 chấu gắn trên vách trái ngoài vùng mở cánh cửa trong WC P1 (x=3.11, z=1.18)
-      buildClothesHooks(sanT2Group, 3.11, 0.018, 1.18, Math.PI / 2, mats.blanketBlue);
+      buildRealisticRainShower(sanT2Group, 3.48, 0.018, 0.15, 0);
+      // Móc treo quần áo Inox 5 chấu gắn trên vách trái ngoài vùng mở cánh cửa trong WC P1 (x=2.91, z=1.08)
+      buildClothesHooks(sanT2Group, 2.91, 0.018, 1.08, Math.PI / 2, mats.blanketBlue);
       buildWcFloorDrainGrate(sanT2Group, 3.84, 0.023, 0.34);
 
       // =====================================================================
       // 3. LẮP ĐẶT THIẾT BỊ WC PHÒNG 2 TẦNG 2 (Lọt lòng 970 × 1.850 mm · Kết nối HKT2 góc trái)
       // =====================================================================
-      buildRealisticLavabo(sanT2Group, 6.32, 0.018, 1.60, Math.PI / 2, 0.44, 0.33);
-      buildRealisticToilet(sanT2Group, 6.32, 0.018, 0.96, Math.PI / 2);
-      buildToiletPaperHolder(sanT2Group, 6.32, 0.018, 1.26, Math.PI / 2);  // Lô cuốn giấy Inox cạnh bồn cầu vùng khô WC Phòng 2
+      buildRealisticLavabo(sanT2Group, 6.32, 0.018, 1.36, Math.PI / 2, 0.40, 0.28);
+      buildRealisticToilet(sanT2Group, 6.32, 0.018, 0.84, Math.PI / 2);
+      buildToiletPaperHolder(sanT2Group, 6.32, 0.018, 1.14, Math.PI / 2);  // Lô cuốn giấy Inox cạnh bồn cầu vùng khô WC Phòng 2
       buildRealisticRainShower(sanT2Group, 6.84, 0.018, 0.15, 0);
-      // Móc treo quần áo Inox 5 chấu gắn trên vách phải ngoài vùng mở cánh cửa trong WC P2 (x=7.28, z=1.18)
-      buildClothesHooks(sanT2Group, 7.28, 0.018, 1.18, -Math.PI / 2, mats.blanketSage);
+      // Móc treo quần áo Inox 5 chấu gắn trên vách phải ngoài vùng mở cánh cửa trong WC P2 (x=7.28, z=1.06)
+      buildClothesHooks(sanT2Group, 7.28, 0.018, 1.06, -Math.PI / 2, mats.blanketSage);
       buildWcFloorDrainGrate(sanT2Group, 6.58, 0.023, 0.36);
     }
   };

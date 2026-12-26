@@ -1,6 +1,6 @@
 /**
  * MÔ-ĐUN HỆ TRẦN THẢ THẠCH CAO 600×600 & HỆ KHUNG THÉP MÁI TÔN (ROOF & SUSPENDED CEILING):
- * A. Hệ Trần thả thạch cao 600×600 mm Tầng 2 (cao độ +2,82 m so với sàn T2):
+ * A. Hệ Trần thả thạch cao 600×600 mm Tầng 2 (cao độ +2,70 m so với sàn T2):
  *    - Thanh V viền tường (20×20 mm) bo chu vi Phòng 1, Sảnh Giữa, Phòng 2 (cắt vát 45°) & 2 phòng WC.
  *    - Khung xương chữ T nổi: Thanh chính Main Tee (@1,20 m) + Thanh phụ Cross Tee (@0,60 m) chia lưới chuẩn 600×600 mm.
  *    - Tấm thạch cao 600×600×9 mm đặt lọt từng ô (cắt vát chính xác sát tường mặt tiền 45°, có thể ẩn riêng tấm để soi khung).
@@ -17,7 +17,7 @@ window.House3D = window.House3D || {};
 window.House3D.modules = window.House3D.modules || {};
 
 (function (ns) {
-  // Cắt đa giác lồi theo nửa mặt phẳng x + z <= limit (dùng cho góc vát 45° Phòng 2 & Mái)
+  // Cắt đa giác lồi theo nửa mặt phẳng x + z <= limit (dùng cho góc vát 45° Phòng 2, Tầng 1 & Mái)
   function clipPolySumXZ(poly, limit) {
     var out = [];
     var n = poly.length;
@@ -35,6 +35,52 @@ window.House3D.modules = window.House3D.modules || {};
     return out;
   }
 
+  // Trừ các hình chữ nhật loại trừ [hx0, hx1, hz0, hz1] ra khỏi hình chữ nhật [ax, bx, az, bz]
+  function subtractRects(rect, holes) {
+    var list = [rect];
+    for (var hi = 0; hi < holes.length; hi++) {
+      var hole = holes[hi];
+      var nextList = [];
+      for (var ri = 0; ri < list.length; ri++) {
+        var r = list[ri];
+        var ax = r[0], bx = r[1], az = r[2], bz = r[3];
+        var hx0 = hole[0], hx1 = hole[1], hz0 = hole[2], hz1 = hole[3];
+        if (bx <= hx0 || ax >= hx1 || bz <= hz0 || az >= hz1) {
+          nextList.push(r);
+          continue;
+        }
+        if (az < hz0) nextList.push([ax, bx, az, hz0]);
+        if (bz > hz1) nextList.push([ax, bx, hz1, bz]);
+        var cz0 = Math.max(az, hz0);
+        var cz1 = Math.min(bz, hz1);
+        if (ax < hx0) nextList.push([ax, hx0, cz0, cz1]);
+        if (bx > hx1) nextList.push([hx1, bx, cz0, cz1]);
+      }
+      list = nextList;
+    }
+    return list;
+  }
+
+  // Trừ các đoạn [c0, c1] ra khỏi đoạn thẳng 1D [segStart, segEnd]
+  function subtractIntervals(segStart, segEnd, cuts) {
+    var segs = [[segStart, segEnd]];
+    for (var ci = 0; ci < cuts.length; ci++) {
+      var c0 = cuts[ci][0], c1 = cuts[ci][1];
+      var next = [];
+      for (var si = 0; si < segs.length; si++) {
+        var a = segs[si][0], b = segs[si][1];
+        if (b <= c0 || a >= c1) {
+          next.push([a, b]);
+        } else {
+          if (a < c0) next.push([a, c0]);
+          if (b > c1) next.push([c1, b]);
+        }
+      }
+      segs = next;
+    }
+    return segs.filter(function (s) { return (s[1] - s[0]) > 0.05; });
+  }
+
   ns.modules.roofCeiling = {
     build: function (ctx) {
       var C = ns.CONSTS;
@@ -43,7 +89,8 @@ window.House3D.modules = window.House3D.modules || {};
       var g = ctx.groups;
 
       var F2_H = C.F2_H; // 3.15 m (đỉnh tường chính T2 tính từ mặt sàn T2)
-      var CEIL_H = 2.82; // Cao độ mặt trần thả thạch cao 600×600 Tầng 2
+      var CEIL_T1_H = C.CEIL_T1_H || 3.00; // Cao độ thông thủy trần thả thạch cao 600×600 Tầng 1 (+3,00 m từ sàn T1)
+      var CEIL_H = C.CEIL_T2_H || 2.70;    // Cao độ mặt trần thả thạch cao 600×600 Tầng 2
       var SLOPE = 0.215; // Độ dốc mái chính 21,5% (~12,1°) nâng cao đỉnh mái lên 4,36m -> cách đỉnh Téc 1500L từ 38–54 cm cực thoáng, không bao giờ cấn kích!
       var Z_EAVE = 5.21;
       var X_CORNER_EAVE = 8.36;
@@ -70,9 +117,11 @@ window.House3D.modules = window.House3D.modules || {};
         return X_HIP_APEX + (X_CORNER_EAVE - X_HIP_APEX) * (z / Z_EAVE);
       }
 
-      // Nhóm trong tọa độ Tầng 2 (floor2Group.position.y = F1_H)
-      var ceilGridGroup = g.ceilGridGroup;     // Khung xương chữ T + V viền tường + Ty treo + Giằng chống rung trần
-      var ceilTilesGroup = g.ceilTilesGroup;   // Các tấm thạch cao 600×600 (có thể tắt riêng để soi khung xương)
+      // Nhóm trong tọa độ Tầng 1 & Tầng 2
+      var ceilT1GridGroup = g.ceilT1GridGroup;   // Khung xương chữ T + V viền tường + Ty treo + Giằng chống rung trần T1 (+3,00 m)
+      var ceilT1TilesGroup = g.ceilT1TilesGroup; // Các tấm thạch cao 600×600 Tầng 1 (+3,00 m)
+      var ceilGridGroup = g.ceilGridGroup;     // Khung xương chữ T + V viền tường + Ty treo + Giằng chống rung trần T2
+      var ceilTilesGroup = g.ceilTilesGroup;   // Các tấm thạch cao 600×600 T2 (có thể tắt riêng để soi khung xương)
       var roofFrameGroup = g.roofFrameGroup;   // Hệ vì kèo thép hộp, xà gồ, giằng chữ X chống bão
       var roofSheetGroup = g.roofSheetGroup;   // Tấm lợp mái tôn sóng PU & máng xối
 
@@ -94,6 +143,158 @@ window.House3D.modules = window.House3D.modules || {};
         parent.add(m);
         return m;
       }
+
+      // =====================================================================
+      // A0. HỆ TRẦN THẢ THẠCH CAO KIỂU TẤM 600×600 MM TẦNG 1 (CAO ĐỘ THÔNG THỦY +3,00 M SO VỚI MẶT SÀN T1)
+      //     - Phủ toàn bộ Phòng khách, Khu để xe, Hành lang & Khu Bếp – Ăn trên 1 lưới thống nhất gốc (0, 0).
+      //     - Loại trừ sạch sẽ 2 vùng không lắp trần thả:
+      //       1) WC Tầng 1 [0.00..1.65, 0.00..1.41] (dùng trần bê tông chống thấm)
+      //       2) Ô thông tầng Cầu thang chữ U [ST_X0..ST_X1, 0.00..ST_Z1] (đảm bảo tĩnh không thông thoáng)
+      // =====================================================================
+      function buildT1Ceiling600() {
+        if (!ceilT1GridGroup || !ceilT1TilesGroup) return;
+        var xMin = 0.12, xMax = 11.88;
+        var zMin = 0.12, zMax = 4.19;
+        var CHAMFER_INNER_T1 = 12.12;
+        var step = 0.60;
+        var wcHole = [0.00, 1.65, 0.00, 1.41];
+        var stairHole = [C.ST_X0, C.ST_X1, 0.00, C.ST_Z1];
+        var holes = [wcHole, stairHole];
+        var yTopT1 = C.F1_H - 0.16; // Mặt dưới bản sàn BTCT T2 (~3,44 m)
+
+        function isInsideExclusion(px, pz) {
+          return (px > wcHole[0] && px < wcHole[1] && pz > wcHole[2] && pz < wcHole[3]) ||
+                 (px > stairHole[0] && px < stairHole[1] && pz > stairHole[2] && pz < stairHole[3]);
+        }
+
+        // 1. Các tấm thạch cao thả 600×600×9 mm Tầng 1
+        for (var gx = 0; gx < xMax - 0.01; gx += step) {
+          for (var gz = 0; gz < zMax - 0.01; gz += step) {
+            var ax = Math.max(xMin + 0.012, gx + 0.014);
+            var bx = Math.min(xMax - 0.012, gx + step - 0.014);
+            var az = Math.max(zMin + 0.012, gz + 0.014);
+            var bz = Math.min(zMax - 0.012, gz + step - 0.014);
+            if (bx - ax < 0.04 || bz - az < 0.04) continue;
+
+            var subRects = subtractRects([ax, bx, az, bz], holes);
+            for (var si = 0; si < subRects.length; si++) {
+              var sr = subRects[si];
+              if (sr[1] - sr[0] < 0.04 || sr[3] - sr[2] < 0.04) continue;
+              var rectPoly = [[sr[0], sr[2]], [sr[1], sr[2]], [sr[1], sr[3]], [sr[0], sr[3]]];
+              var finalPoly = clipPolySumXZ(rectPoly, CHAMFER_INNER_T1 - 0.015);
+              if (finalPoly.length < 3) continue;
+              var tileMesh = h.createPolySlab(finalPoly, 0.012, CEIL_T1_H + 0.004, mats.ceilTile, true);
+              tileMesh.userData.partName = 'Tấm thạch cao thả 600×600×9mm Tầng 1 (Cao độ +3,00 m so với sàn T1)';
+              ceilT1TilesGroup.add(tileMesh);
+            }
+          }
+        }
+
+        // 2. Thanh xương chữ T theo phương X (Thanh phụ Cross Tee @0,60 m)
+        for (var rz = step; rz <= zMax + 0.005; rz += step) {
+          if (rz < zMin + 0.02 || rz > zMax - 0.02) continue;
+          var sxMax = Math.min(xMax, CHAMFER_INNER_T1 - rz);
+          if (sxMax - xMin <= 0.05) continue;
+          var xCuts = [];
+          if (rz < wcHole[3] - 0.01) xCuts.push([wcHole[0], wcHole[1]]);
+          if (rz < stairHole[3] - 0.01) xCuts.push([stairHole[0], stairHole[1]]);
+          var xSegs = subtractIntervals(xMin, sxMax, xCuts);
+          for (var xi = 0; xi < xSegs.length; xi++) {
+            var s0 = xSegs[xi][0], s1 = xSegs[xi][1];
+            var barX = h.createBox(s1 - s0, 0.032, 0.024, (s0 + s1) * 0.5, CEIL_T1_H + 0.016, rz, mats.ceilTee, false);
+            barX.userData.partName = 'Thanh xương chữ T phụ (Cross Tee) trần thả Tầng 1 (+3,00 m)';
+            ceilT1GridGroup.add(barX);
+          }
+        }
+
+        // 3. Thanh xương chữ T theo phương Z (Main Tee @1,20 m & Cross Tee @0,60 m) + Ty treo M6 + Tăng đơ + Giằng 45°
+        var idxX = 0;
+        for (var rx = step; rx <= xMax + 0.005; rx += step) {
+          idxX++;
+          if (rx < xMin + 0.02 || rx > xMax - 0.02) continue;
+          var szMax = Math.min(zMax, CHAMFER_INNER_T1 - rx);
+          if (szMax - zMin <= 0.05) continue;
+          var zCuts = [];
+          if (rx < wcHole[1] - 0.01) zCuts.push([wcHole[2], wcHole[3]]);
+          if (rx > stairHole[0] + 0.01 && rx < stairHole[1] - 0.01) zCuts.push([stairHole[2], stairHole[3]]);
+          var zSegs = subtractIntervals(zMin, szMax, zCuts);
+          var isMainTee = (idxX % 2 === 0);
+          var hBarZ = isMainTee ? 0.038 : 0.028;
+
+          for (var zi = 0; zi < zSegs.length; zi++) {
+            var zs0 = zSegs[zi][0], zs1 = zSegs[zi][1];
+            var barZ = h.createBox(0.024, hBarZ, zs1 - zs0, rx, CEIL_T1_H + hBarZ * 0.5, (zs0 + zs1) * 0.5, mats.ceilTee, false);
+            barZ.userData.partName = isMainTee
+              ? 'Thanh xương chính (Main Tee @1,20m) trần thả Tầng 1 (+3,00 m)'
+              : 'Thanh xương phụ (Cross Tee) trần thả Tầng 1 (+3,00 m)';
+            ceilT1GridGroup.add(barZ);
+
+            if (isMainTee && rx > xMin + 0.15 && rx < xMax - 0.15) {
+              for (var hz = zs0 + 0.50; hz < zs1 - 0.18; hz += 1.20) {
+                var rodLen = yTopT1 - (CEIL_T1_H + 0.03);
+                if (rodLen > 0.08) {
+                  var rod = h.createCyl(0.005, 0.005, rodLen, 6, rx, CEIL_T1_H + 0.03 + rodLen * 0.5, hz, mats.hangerRod);
+                  rod.userData.partName = 'Ty treo ren M6 trần thả Tầng 1 (Neo sàn BTCT T2)';
+                  ceilT1GridGroup.add(rod);
+                  ceilT1GridGroup.add(h.createBox(0.018, 0.045, 0.018, rx, CEIL_T1_H + 0.14, hz, mats.braceRod, false));
+                }
+              }
+              var midZ = (zs0 + zs1) * 0.5;
+              if (zs1 - zs0 > 1.40 && (rx + midZ < CHAMFER_INNER_T1 - 0.35) && !isInsideExclusion(rx - 0.28, midZ) && !isInsideExclusion(rx + 0.28, midZ)) {
+                addMember3D(ceilT1GridGroup, rx, CEIL_T1_H + 0.03, midZ, rx + 0.28, yTopT1, midZ, 0.016, 0.016, mats.braceRod, true);
+                addMember3D(ceilT1GridGroup, rx, CEIL_T1_H + 0.03, midZ, rx - 0.28, yTopT1, midZ, 0.016, 0.016, mats.braceRod, true);
+              }
+            }
+          }
+        }
+
+        // 4. Thanh V viền tường (20×20 mm) chạy dọc tường bao, tường WC T1 & mép lỗ cầu thang
+        var vBarY = CEIL_T1_H + 0.012;
+        [
+          [0.022, 0.024, 4.19 - 1.41, 0.12, vBarY, (1.41 + 4.19) * 0.5],           // Tường trái Trục 1 (ngoài WC1)
+          [4.34 - 1.65, 0.024, 0.022, (1.65 + 4.34) * 0.5, vBarY, 0.12],           // Tường hậu Trục B (WC1 -> Cầu thang)
+          [11.88 - 6.20, 0.024, 0.022, (6.20 + 11.88) * 0.5, vBarY, 0.12],         // Tường hậu Trục B (Cầu thang -> Trục 4)
+          [7.93 - 0.12, 0.024, 0.022, (0.12 + 7.93) * 0.5, vBarY, 4.19],           // Tường mặt ngõ 8m Trục A
+          [0.022, 0.024, 0.24 - 0.12, 11.88, vBarY, (0.12 + 0.24) * 0.5],          // Tường ngắn góc phải
+          [0.022, 0.024, 1.41 - 0.12, 1.65, vBarY, (0.12 + 1.41) * 0.5],           // Vách phải WC T1
+          [1.65 - 0.12, 0.024, 0.022, (0.12 + 1.65) * 0.5, vBarY, 1.41],           // Vách trước WC T1
+          [0.022, 0.024, 2.58 - 0.12, 4.34, vBarY, (0.12 + 2.58) * 0.5],           // Mép trái ô cầu thang
+          [6.20 - 4.34, 0.024, 0.022, (4.34 + 6.20) * 0.5, vBarY, 2.58],           // Mép trước ô cầu thang
+          [0.022, 0.024, 2.58 - 0.12, 6.20, vBarY, (0.12 + 2.58) * 0.5]            // Mép phải ô cầu thang
+        ].forEach(function (vb) {
+          var vMesh = h.createBox(vb[0], vb[1], vb[2], vb[3], vb[4], vb[5], mats.purlinGalv, false);
+          vMesh.userData.partName = 'Thanh V viền tường 20×20mm trần thả Tầng 1 (+3,00 m)';
+          ceilT1GridGroup.add(vMesh);
+        });
+        // Thanh V viền tường vát 45° mặt tiền Tầng 1
+        var vChamfer = addMember3D(ceilT1GridGroup, 7.93, vBarY, 4.19, 11.88, vBarY, 0.24, 0.024, 0.024, mats.purlinGalv, true);
+        if (vChamfer) vChamfer.userData.partName = 'Thanh V viền tường vát 45° trần thả Tầng 1 (+3,00 m)';
+
+        // 5. Vách cổ trần thạch cao đứng bo kín 3 cạnh ô thông tầng Cầu thang chữ U (y = 3,00 → 3,44 m)
+        var fasciaH = yTopT1 - CEIL_T1_H; // 0.44 m
+        var fasciaY = CEIL_T1_H + fasciaH * 0.5;
+        [
+          [0.020, fasciaH, 2.46, 4.33, fasciaY, 1.35],
+          [1.86, fasciaH, 0.020, 5.27, fasciaY, 2.59],
+          [0.020, fasciaH, 2.46, 6.21, fasciaY, 1.35]
+        ].forEach(function (fb) {
+          var fm = h.createBox(fb[0], fb[1], fb[2], fb[3], fb[4], fb[5], mats.ceilTile, true);
+          fm.userData.partName = 'Vách cổ trần thạch cao bo kín ô cầu thang T1 (y=3,00→3,44 m)';
+          ceilT1TilesGroup.add(fm);
+        });
+        // Khung thép U-track đỉnh & thanh đứng C-stud cổ trần ô cầu thang (hiện khi soi chỉ xương trần)
+        ceilT1GridGroup.add(h.createBox(0.024, 0.024, 2.46, 4.34, yTopT1 - 0.012, 1.35, mats.purlinGalv, false));
+        ceilT1GridGroup.add(h.createBox(1.86, 0.024, 0.024, 5.27, yTopT1 - 0.012, 2.58, mats.purlinGalv, false));
+        ceilT1GridGroup.add(h.createBox(0.024, 0.024, 2.46, 6.20, yTopT1 - 0.012, 1.35, mats.purlinGalv, false));
+        [0.12, 0.60, 1.20, 1.80, 2.40, 2.58].forEach(function (sz) {
+          ceilT1GridGroup.add(h.createBox(0.024, fasciaH, 0.024, 4.34, fasciaY, sz, mats.purlinGalv, false));
+          ceilT1GridGroup.add(h.createBox(0.024, fasciaH, 0.024, 6.20, fasciaY, sz, mats.purlinGalv, false));
+        });
+        [4.80, 5.40, 6.00].forEach(function (sx) {
+          ceilT1GridGroup.add(h.createBox(0.024, fasciaH, 0.024, sx, fasciaY, 2.58, mats.purlinGalv, false));
+        });
+      }
+      buildT1Ceiling600();
 
       // =====================================================================
       // A. HỆ TRẦN THẢ THẠCH CAO 600×600 MM & KHUNG XƯƠNG + TY GIẰNG TRẦN T2
@@ -186,9 +387,9 @@ window.House3D.modules = window.House3D.modules || {};
         }
       }
 
-      // Lắp dựng Trần thả 600×600 CHỈ CHO KHÔNG GIAN PHÒNG & SẢNH TẦNG 2 (CAO ĐỘ +2,82 m, KHÔNG LẮP TRẦN GIẢ TRONG 3 NHÀ VỆ SINH!):
+      // Lắp dựng Trần thả 600×600 CHỈ CHO KHÔNG GIAN PHÒNG & SẢNH TẦNG 2 (CAO ĐỘ +2,70 m, KHÔNG LẮP TRẦN GIẢ TRONG 3 NHÀ VỆ SINH!):
       // 1) Phòng 1 Mở rộng (khu chính trước WC P1 + khu bên trái WC P1 — thông thoáng trên tủ áo 2,05m, cửa 2,20m & điều hòa 2,60m)
-      buildCeilingZone600(0.15, 2.99, 0.15, 2.10, CEIL_H, false, true);
+      buildCeilingZone600(0.15, 2.79, 0.15, 2.10, CEIL_H, false, true);
       buildCeilingZone600(0.15, 4.12, 2.10, 4.16, CEIL_H, false, true);
       // 2) Sảnh Giữa & Khu cầu thang — Sau khi bỏ lồng sắt thang, rải liền mạch lưới trần 600×600 đậy phẳng toàn bộ tấm thạch cao (ô [x=4.24..4.80, z=1.20..1.80] trên đầu thang có viền nhôm nắp thăm đẩy mở lên khi cần leo kiểm tra Téc!)
       buildCeilingZone600(4.24, 6.20, 0.15, 4.16, CEIL_H, false, true);
@@ -205,11 +406,11 @@ window.House3D.modules = window.House3D.modules || {};
       // (LƯU Ý THI CÔNG: Trong cả 3 Nhà vệ sinh KHÔNG lắp trần giả thạch cao — sử dụng trực tiếp trần bê tông chống thấm cao 3,60m ở WC T1, 2,28m ở WC P1 và 2,48m ở WC P2!)
 
       // Hệ xà gồ thép hộp phụ (30×60 mm @1,20 m) gác ngang ở cao độ đỉnh tường 3,15 m làm điểm treo ty trần chuẩn kỹ thuật
-      // (Chừa trống hoàn toàn khoang Téc 1500L + Ô thang trèo lên Lỗ thăm mái mới tại x = 2.96..5.48, z = 0.15..2.45!)
+      // (Chừa trống hoàn toàn khoang Téc 1500L + Ô thang trèo lên Lỗ thăm mái mới tại x = 2.76..5.48, z = 0.15..2.45!)
       [0.80, 2.00, 3.20].forEach(function (zc) {
         var xEnd = Math.min(11.85, CHAMFER_INNER - zc);
         if (zc < 2.45) {
-          addMember3D(ceilGridGroup, 0.14, F2_H + 0.02, zc, 2.96, F2_H + 0.02, zc, 0.03, 0.05, mats.purlinGalv, true);
+          addMember3D(ceilGridGroup, 0.14, F2_H + 0.02, zc, 2.76, F2_H + 0.02, zc, 0.03, 0.05, mats.purlinGalv, true);
           addMember3D(ceilGridGroup, 5.48, F2_H + 0.02, zc, xEnd, F2_H + 0.02, zc, 0.03, 0.05, mats.purlinGalv, true);
         } else {
           addMember3D(ceilGridGroup, 0.14, F2_H + 0.02, zc, xEnd, F2_H + 0.02, zc, 0.03, 0.05, mats.purlinGalv, true);
@@ -221,11 +422,8 @@ window.House3D.modules = window.House3D.modules || {};
       // =====================================================================
       var CHAMFER_ROOF = 13.52; // Biên mái đua ban công vát 45°: x + z <= 13.52
 
-      // 1. Giằng / Đà khóa đỉnh tường bao Tầng 2 (liên kết cứng đầu các cột trước khi cấy bản mã chân kèo)
-      addMember3D(roofFrameGroup, 0.05, F2_H - 0.06, 0.07, 11.95, F2_H - 0.06, 0.07, 0.14, 0.12, mats.purlinGalv, true); // Đỉnh Trục B
-      addMember3D(roofFrameGroup, 0.07, F2_H - 0.06, 0.07, 0.07, F2_H - 0.06, 4.26, 0.14, 0.12, mats.purlinGalv, true);  // Đỉnh Trục 1
-      addMember3D(roofFrameGroup, 0.07, F2_H - 0.06, 4.24, 7.96, F2_H - 0.06, 4.24, 0.14, 0.12, mats.purlinGalv, true);  // Đỉnh Trục A
-      addMember3D(roofFrameGroup, 7.94, F2_H - 0.06, 4.24, 11.92, F2_H - 0.06, 0.26, 0.14, 0.12, mats.purlinGalv, true); // Đỉnh Tường vát
+      // 1. Giằng khóa đỉnh tường bao đã được thay bằng lớp Giằng BTCT thực GT-B/GT-1/GT-A/GT-Vát (110×150 mm) trong structure.js.
+      //    Tại từng chân 8 vì kèo mái tôn, cấy trực tiếp bản mã thép mạ kẽm 120×12×120 mm neo bu-lông nở xuống mặt giằng BTCT (+6,75 m).
 
       // 2. Hàm dựng Vì kèo thép hộp mạ kẽm (50×100 mm) tự động cắt theo mặt mái chính & mặt mái vát mặt tiền 45°
       function buildSteelRoofTruss(xPos, hasTankClearance) {
@@ -237,6 +435,25 @@ window.House3D.modules = window.House3D.modules || {};
         var yTopBack = yTrussTopAtXZ(xPos, zBack);
         var yTopFront = yTrussTopAtXZ(xPos, zRoofFront);
         var yBotChord = F2_H + 0.04;
+
+        // Bản mã thép mạ kẽm 120×12×120 mm + Cặp ty neo M12×450 mm ngàm từ lòng Giằng BTCT GT (+6,36 m) xuyên lên khóa chân kèo (+6,75 m)
+        var bpBack = h.createBox(0.12, 0.012, 0.12, xPos, F2_H + 0.006, zBack, mats.trussSteel, true);
+        bpBack.userData.partName = 'Bản mã thép chân kèo 120×12×120 mm & Ty neo M12×450 ngàm vào Giằng BTCT GT-B (+6,31→+6,46 m)';
+        roofFrameGroup.add(bpBack);
+        var bpFront = h.createBox(0.12, 0.012, 0.12, xPos, F2_H + 0.006, zWallFront, mats.trussSteel, true);
+        bpFront.userData.partName = 'Bản mã thép chân kèo 120×12×120 mm & Ty neo M12×450 ngàm vào Giằng BTCT đỉnh tường (+6,31→+6,46 m)';
+        roofFrameGroup.add(bpFront);
+        var yAnchorBot = (C.T2_COL_POUR_H || 2.86) - 0.10; // 2,76 m (+6,36 m trong lòng Giằng GT)
+        var yAnchorTop = F2_H + 0.018;                     // 3,168 m (+6,768 m nhô ecu khóa trên bản mã)
+        var anchorLen = yAnchorTop - yAnchorBot;
+        [-0.04, 0.04].forEach(function (dx) {
+          var boltB = h.createCyl(0.007, 0.007, anchorLen, 6, xPos + dx, (yAnchorBot + yAnchorTop) * 0.5, zBack, mats.braceRod);
+          boltB.userData.partName = 'Ty neo chống gió bốc M12×450 mm (Ngàm từ Giằng GT-B +6,36 m lên khóa chân kèo +6,75 m)';
+          roofFrameGroup.add(boltB);
+          var boltF = h.createCyl(0.007, 0.007, anchorLen, 6, xPos + dx, (yAnchorBot + yAnchorTop) * 0.5, zWallFront, mats.braceRod);
+          boltF.userData.partName = 'Ty neo chống gió bốc M12×450 mm (Ngàm từ Giằng GT +6,36 m lên khóa chân kèo +6,75 m)';
+          roofFrameGroup.add(boltF);
+        });
 
         // Nếu kèo đi qua đường sống nóc chéo phân thủy (7.18 < xPos < 8.36), gãy cánh thượng đúng tại sống nóc chéo!
         var zBreak = ((xPos - X_HIP_APEX) / (X_CORNER_EAVE - X_HIP_APEX)) * Z_EAVE;
@@ -318,7 +535,7 @@ window.House3D.modules = window.House3D.modules || {};
       addRoofXBrace(5.72, 7.18, 0.15, 2.60);
       addRoofXBrace(5.72, 7.18, 2.60, 5.05);
 
-      // 4. Hệ Xà gồ thép hộp mạ kẽm (40×80 mm) — Ô LỖ THĂM MÁI VUÔNG 600×600 MM tại [x=4.28..4.88, z=1.80..2.40] thẳng đứng ngay trên đầu Thang sắt áp tường x=4,31m & cạnh sân trước Téc đứng 1500L!
+      // 4. Hệ Xà gồ thép hộp mạ kẽm (40×80 mm) — Ô LỖ THĂM MÁI VUÔNG 600×600 MM tại [x=4.28..4.88, z=1.80..2.40] thẳng đứng ngay trên đầu Thang sắt áp tường x=4,31m & cạnh sân trước Bồn ngang Tân Á 1500L!
       var HATCH_X0 = 4.28, HATCH_X1 = 4.88, HATCH_Z0 = 1.80, HATCH_Z1 = 2.40;
       var purlinZs = [0.10, 0.83, 1.56, 2.29, 3.02, 3.75, 4.48, 5.16];
       purlinZs.forEach(function (pz) {
@@ -548,8 +765,8 @@ window.House3D.modules = window.House3D.modules || {};
         domeCage.position.set(gx, yGut - 0.032, gz);
         roofSheetGroup.add(domeCage);
       }
-      // 3 Lỗ thu nước lõm sâu dọc máng xối mặt dài 8m (Trục 1: x=0.24 · Trục 2: x=4.10 · Góc vát CB1: x=8.02)
-      [0.24, 4.10, 8.02].forEach(function (gx) {
+      // 3 Lỗ thu nước lõm sâu dọc máng xối mặt dài 8m (Trục 1: x=0.24 · Giữa trụ tường đặc P1: x=2.76 né cửa trượt Sảnh · Góc vát CB1: x=8.02)
+      [0.24, 2.76, 8.02].forEach(function (gx) {
         addGutterDrainBoxAndHole(gx, Z_EAVE + 0.07);
       });
 

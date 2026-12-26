@@ -105,20 +105,155 @@ window.House3D.modules = window.House3D.modules || {};
         parent.add(g);
       }
 
-      function buildScooter(parent, x, y, z, rotY, bodyMat) {
+      function buildScooter(parent, x, y, z, rotY, bodyMat, labelStr) {
         var g = new THREE.Group();
         g.position.set(x, y, z);
         g.rotation.y = rotY || 0;
-        var w1 = h.createCyl(0.22, 0.22, 0.10, 12, 0, 0.22, -0.58, mats.steel);
-        var w2 = h.createCyl(0.22, 0.22, 0.10, 12, 0, 0.22, 0.58, mats.steel);
-        w1.rotation.z = Math.PI / 2;
-        w2.rotation.z = Math.PI / 2;
-        g.add(w1);
-        g.add(w2);
-        g.add(h.createBox(0.36, 0.34, 1.15, 0, 0.48, -0.05, bodyMat));
-        g.add(h.createBox(0.34, 0.12, 0.62, 0, 0.72, -0.25, mats.graniteBlack, false));
-        g.add(h.createBox(0.32, 0.62, 0.22, 0, 0.66, 0.48, bodyMat, false));
-        g.add(h.createBox(0.62, 0.05, 0.06, 0, 0.98, 0.48, mats.stainless, false));
+        g.userData.partName = labelStr || 'Xe máy tay ga (Xếp gọn dưới gầm cầu thang)';
+
+        // 1) Bánh trước (z = +0.66) & Bánh sau (z = -0.60), bán kính ngoài 0.25m chạm mặt sàn y=0
+        [-0.60, 0.66].forEach(function (zAxle, wIdx) {
+          var wg = new THREE.Group();
+          wg.position.set(0, 0.25, zAxle);
+          var tire = new THREE.Mesh(new THREE.TorusGeometry(0.198, 0.052, 12, 24), mats.screenDark);
+          tire.rotation.y = Math.PI / 2;
+          wg.add(tire);
+          var rim = new THREE.Mesh(new THREE.TorusGeometry(0.152, 0.016, 8, 20), mats.stainless);
+          rim.rotation.y = Math.PI / 2;
+          wg.add(rim);
+          var hub = h.createCyl(0.048, 0.048, 0.075, 12, 0, 0, 0, mats.aluminum);
+          hub.rotation.z = Math.PI / 2;
+          wg.add(hub);
+          for (var spk = 0; spk < 5; spk++) {
+            var spoke = h.createBox(0.014, 0.285, 0.018, 0, 0, 0, mats.stainless, false);
+            spoke.rotation.x = (spk * Math.PI) / 5;
+            wg.add(spoke);
+          }
+          if (wIdx === 1) {
+            var disc = h.createCyl(0.105, 0.105, 0.008, 16, 0.045, 0, 0, mats.stainless);
+            disc.rotation.z = Math.PI / 2;
+            wg.add(disc);
+          }
+          g.add(wg);
+        });
+
+        // 2) Gầm xe, Sàn để chân phẳng & Chân chống giữa
+        g.add(h.createBox(0.32, 0.095, 0.86, 0, 0.21, -0.02, mats.screenDark, false));
+        g.add(h.createBox(0.38, 0.036, 0.44, 0, 0.275, 0.16, mats.graniteBlack, true));
+        g.add(h.createSegmentTube(new THREE.Vector3(-0.11, 0.20, -0.20), new THREE.Vector3(-0.13, 0.006, -0.25), 0.012, mats.steel));
+        g.add(h.createSegmentTube(new THREE.Vector3(0.11, 0.20, -0.20), new THREE.Vector3(0.13, 0.006, -0.25), 0.012, mats.steel));
+        g.add(h.createSegmentTube(new THREE.Vector3(-0.13, 0.012, -0.25), new THREE.Vector3(0.13, 0.012, -0.25), 0.010, mats.steel));
+
+        // 3) Thân vỏ ốp hông sau vuốt dáng xe tay ga thực tế + Yên 2 tầng + Tay dắt sau + Đèn hậu & Biển số
+        var bodyShape = new THREE.Shape();
+        bodyShape.moveTo(-0.02, 0.28);
+        bodyShape.lineTo(-0.12, 0.63);
+        bodyShape.lineTo(-0.46, 0.67);
+        bodyShape.lineTo(-0.82, 0.65);
+        bodyShape.lineTo(-0.84, 0.56);
+        bodyShape.lineTo(-0.66, 0.50);
+        bodyShape.lineTo(-0.36, 0.42);
+        bodyShape.lineTo(-0.14, 0.28);
+        bodyShape.closePath();
+        var bodyGeo = new THREE.ExtrudeGeometry(bodyShape, {
+          depth: 0.34,
+          bevelEnabled: true,
+          bevelThickness: 0.022,
+          bevelSize: 0.018,
+          bevelSegments: 2
+        });
+        var bodyMesh = new THREE.Mesh(bodyGeo, bodyMat);
+        bodyMesh.rotation.y = -Math.PI / 2;
+        bodyMesh.position.x = 0.17;
+        h.addEdges(bodyMesh, 28);
+        g.add(bodyMesh);
+
+        // Yên xe 2 tầng (trước thấp, sau cao nhẹ)
+        g.add(h.createBox(0.30, 0.10, 0.36, 0, 0.71, -0.18, mats.screenDark, true));
+        var rearSeat = h.createBox(0.32, 0.11, 0.36, 0, 0.75, -0.50, mats.screenDark, true);
+        rearSeat.rotation.x = -0.06;
+        g.add(rearSeat);
+
+        // Tay dắt sau mạ crôm
+        g.add(h.createSegmentTube(new THREE.Vector3(-0.13, 0.74, -0.66), new THREE.Vector3(-0.13, 0.78, -0.80), 0.014, mats.stainless));
+        g.add(h.createSegmentTube(new THREE.Vector3(0.13, 0.74, -0.66), new THREE.Vector3(0.13, 0.78, -0.80), 0.014, mats.stainless));
+        g.add(h.createSegmentTube(new THREE.Vector3(-0.13, 0.78, -0.80), new THREE.Vector3(0.13, 0.78, -0.80), 0.016, mats.stainless));
+
+        // Đèn hậu, xi-nhan sau, chắn bùn sau & biển số xe
+        g.add(h.createBox(0.16, 0.075, 0.04, 0, 0.63, -0.84, mats.pipeSoilRed, false));
+        g.add(h.createBox(0.038, 0.065, 0.035, -0.10, 0.63, -0.835, mats.warmLamp, false));
+        g.add(h.createBox(0.038, 0.065, 0.035, 0.10, 0.63, -0.835, mats.warmLamp, false));
+        var rearFender = h.createBox(0.16, 0.24, 0.03, 0, 0.44, -0.81, mats.screenDark, false);
+        rearFender.rotation.x = -0.35;
+        g.add(rearFender);
+        var plate = h.createBox(0.17, 0.125, 0.010, 0, 0.44, -0.85, mats.kDoorWhite, true);
+        plate.rotation.x = -0.25;
+        g.add(plate);
+
+        // 4) Yếm trước, Mặt nạ, Chắn bùn trước & Phuộc nhún đôi
+        var frontApron = h.createBox(0.34, 0.56, 0.14, 0, 0.61, 0.46, bodyMat, true);
+        frontApron.rotation.x = -0.28;
+        g.add(frontApron);
+        var innerKnee = h.createBox(0.30, 0.50, 0.04, 0, 0.59, 0.39, mats.screenDark, false);
+        innerKnee.rotation.x = -0.28;
+        g.add(innerKnee);
+        var drlStrip = h.createBox(0.22, 0.04, 0.02, 0, 0.70, 0.525, mats.warmLamp, false);
+        drlStrip.rotation.x = -0.28;
+        g.add(drlStrip);
+
+        // Chắn bùn bánh trước
+        var frontFenderWrap = new THREE.Group();
+        frontFenderWrap.position.set(0, 0.25, 0.66);
+        frontFenderWrap.rotation.y = Math.PI / 2;
+        var frontFender = new THREE.Mesh(new THREE.TorusGeometry(0.278, 0.046, 8, 16, Math.PI * 0.62), bodyMat);
+        frontFender.rotation.z = Math.PI * 0.19;
+        frontFender.scale.set(1.0, 1.0, 1.45);
+        frontFenderWrap.add(frontFender);
+        g.add(frontFenderWrap);
+
+        // Phuộc trước ống lồng 2 bên
+        [-0.08, 0.08].forEach(function (fx) {
+          g.add(h.createSegmentTube(new THREE.Vector3(fx, 0.25, 0.66), new THREE.Vector3(fx * 0.9, 0.56, 0.55), 0.022, mats.steel));
+          g.add(h.createSegmentTube(new THREE.Vector3(fx * 0.9, 0.56, 0.55), new THREE.Vector3(fx * 0.85, 0.86, 0.44), 0.017, mats.stainless));
+        });
+
+        // 5) Đầu xe, Đèn pha, Đồng hồ tốc độ, Tay lái & Cặp gương chiếu hậu
+        var headCowl = h.createBox(0.26, 0.14, 0.20, 0, 0.96, 0.43, bodyMat, true);
+        headCowl.rotation.x = -0.18;
+        g.add(headCowl);
+        var headlight = h.createBox(0.15, 0.075, 0.03, 0, 0.955, 0.53, mats.warmLamp, false);
+        headlight.rotation.x = -0.18;
+        g.add(headlight);
+        var speedo = h.createBox(0.15, 0.06, 0.025, 0, 1.015, 0.355, mats.screenDark, false);
+        speedo.rotation.x = 0.55;
+        g.add(speedo);
+
+        // Tay lái + Tay nắm cao su + Tay phanh
+        g.add(h.createSegmentTube(new THREE.Vector3(-0.31, 0.95, 0.38), new THREE.Vector3(-0.12, 0.96, 0.41), 0.013, mats.stainless));
+        g.add(h.createSegmentTube(new THREE.Vector3(0.12, 0.96, 0.41), new THREE.Vector3(0.31, 0.95, 0.38), 0.013, mats.stainless));
+        [-1, 1].forEach(function (sd) {
+          var grip = h.createCyl(0.018, 0.018, 0.12, 10, sd * 0.265, 0.952, 0.387, mats.screenDark);
+          grip.rotation.z = Math.PI / 2;
+          g.add(grip);
+          g.add(h.createBox(0.09, 0.010, 0.018, sd * 0.24, 0.942, 0.42, mats.stainless, false));
+          // Gương chiếu hậu 2 bên
+          g.add(h.createSegmentTube(new THREE.Vector3(sd * 0.15, 0.99, 0.40), new THREE.Vector3(sd * 0.25, 1.12, 0.38), 0.006, mats.stainless));
+          var mirBack = h.createBox(0.105, 0.068, 0.018, sd * 0.27, 1.13, 0.38, mats.screenDark, false);
+          mirBack.rotation.y = sd * 0.22;
+          g.add(mirBack);
+          var mirFace = h.createBox(0.092, 0.056, 0.006, sd * 0.27, 1.13, 0.371, mats.mirrorWhite, false);
+          mirFace.rotation.y = sd * 0.22;
+          g.add(mirFace);
+        });
+
+        // 6) Bưởng máy CVT bên trái, Giảm xóc sau & Ống pô có ốp chống nóng bên phải
+        g.add(h.createBox(0.08, 0.14, 0.44, -0.145, 0.27, -0.42, mats.aluminum, true));
+        g.add(h.createSegmentTube(new THREE.Vector3(-0.125, 0.28, -0.58), new THREE.Vector3(-0.125, 0.56, -0.48), 0.022, mats.pipeSoilRed));
+        g.add(h.createSegmentTube(new THREE.Vector3(0.145, 0.23, -0.16), new THREE.Vector3(0.165, 0.35, -0.66), 0.044, mats.screenDark));
+        var heatShield = h.createBox(0.014, 0.055, 0.30, 0.205, 0.30, -0.44, mats.stainless, false);
+        heatShield.rotation.x = 0.23;
+        g.add(heatShield);
+
         parent.add(g);
       }
 
@@ -366,23 +501,30 @@ window.House3D.modules = window.House3D.modules || {};
       kitchenPlant.position.set(2.66, 1.68, 0.24);
       furnT1Group.add(kitchenPlant);
 
-      // Bộ 3 Tranh Canvas nghệ thuật đóng khung gỗ sồi & Đèn thả trần ánh vàng ấm ngay trên Bàn ăn (x = 2.75, z = 2.05)
+      // Bộ 3 Tranh Canvas nghệ thuật đóng khung gỗ sồi trên mảng tường khu Bàn ăn
       [3.12, 3.52, 3.92].forEach(function (ax, ai) {
         furnT1Group.add(h.createBox(0.32, 0.44, 0.025, ax, 1.68, 0.16, mats.oakDark, true));
         furnT1Group.add(h.createBox(0.26, 0.38, 0.030, ax, 1.68, 0.165, (ai % 2 === 0) ? mats.artCanvas1 : mats.artCanvas2, false));
       });
-      // Đèn thả bàn ăn đôi ánh vàng ấm treo từ trần Tầng 1 (3,60 m) xuống cao độ 2,18 m
-      furnT1Group.add(h.createBox(0.56, 0.03, 0.08, 2.75, C.F1_H - 0.02, 2.05, mats.steel, false));
-      [-0.18, 0.18].forEach(function (dxL) {
-        furnT1Group.add(h.createCyl(0.004, 0.004, C.F1_H - 2.24, 6, 2.75 + dxL, (C.F1_H + 2.24) * 0.5, 2.05, mats.steel));
-        furnT1Group.add(h.createCyl(0.05, 0.13, 0.14, 16, 2.75 + dxL, 2.20, 2.05, mats.oakDark));
-        furnT1Group.add(h.createCyl(0.045, 0.045, 0.04, 12, 2.75 + dxL, 2.13, 2.05, mats.warmLamp));
-      });
 
-      // 3) Kính ốp bếp xanh ngọc (0,81 -> 1,46 m, chừa đúng ô cửa sổ mở hất x = 0.86..1.86) + Đèn LED thanh dưới đáy tủ trên
+      // 3) Kính ốp bếp xanh ngọc (0,81 -> 1,46 m, chừa đúng ô cửa sổ mở hất x = 0.86..1.86) + Đèn LED nhôm định hình dưới đáy tủ trên (trái 1,90 m + phải 0,28 m)
       furnT1Group.add(h.createBox(0.70, 0.65, 0.015, 0.51, 1.135, 4.08, mats.backsplashGlass, false));
       furnT1Group.add(h.createBox(1.28, 0.65, 0.015, 2.50, 1.135, 4.08, mats.backsplashGlass, false));
-      furnT1Group.add(h.createBox(1.90, 0.015, 0.025, 1.12, 1.452, 3.78, mats.ceramic, false));
+      var kitchenStripMat = mats.warmLamp.clone();
+      ctx.refs.kitchenStripMat = kitchenStripMat;
+      var stripPartName = 'Thanh đèn LED nhôm định hình 4000K dưới đáy tủ bếp trên (CT-T1-02 Hạt 1 · Chiếu sáng chậu rửa, sơ chế & bàn soạn)';
+      // Đoạn trái (x = 0,17 → 2,07 m): phủ góc tủ, chậu rửa đôi & khu sơ chế
+      var stripFrameL = h.createBox(1.90, 0.010, 0.036, 1.12, 1.456, 3.78, mats.aluminum, false);
+      var stripGlowL = h.createBox(1.88, 0.012, 0.026, 1.12, 1.448, 3.78, kitchenStripMat, false);
+      stripFrameL.userData.partName = stripPartName;
+      stripGlowL.userData.partName = stripPartName;
+      furnT1Group.add(stripFrameL, stripGlowL);
+      // Đoạn phải (x = 2,84 → 3,12 m): phủ tủ gia vị bên phải máy hút mùi
+      var stripFrameR = h.createBox(0.28, 0.010, 0.036, 2.98, 1.456, 3.78, mats.aluminum, false);
+      var stripGlowR = h.createBox(0.26, 0.012, 0.026, 2.98, 1.448, 3.78, kitchenStripMat, false);
+      stripFrameR.userData.partName = stripPartName;
+      stripGlowR.userData.partName = stripPartName;
+      furnT1Group.add(stripFrameR, stripGlowR);
 
       // 4) Hệ Tủ bếp trên thanh thoát (y = 1,46 -> 2,20 m, sâu chỉ 0,35 m để không che mặt bàn bếp bên dưới!)
       furnT1Group.add(h.createBox(1.93, 0.74, 0.34, 1.12, 1.83, 3.92, mats.oakDark, true)); // Khối trái + giá bát
@@ -412,11 +554,19 @@ window.House3D.modules = window.House3D.modules || {};
       t1HomeGroup.add(h.createBox(1.86, 0.42, 0.74, 6.32, 0.21, 3.60, mats.sofaGreen));
       t1HomeGroup.add(h.createBox(1.86, 0.38, 0.16, 6.32, 0.60, 3.89, mats.sofaGreen));
       t1HomeGroup.add(h.createBox(0.94, 0.36, 0.48, 6.32, 0.18, 2.86, mats.oak));
-      t1HomeGroup.add(h.createBox(1.30, 0.42, 0.36, 7.45, 0.21, 0.38, mats.oakDark));
-      t1HomeGroup.add(h.createBox(1.12, 0.64, 0.04, 7.45, 0.92, 0.26, mats.screenDark));
+      var tvWallG = new THREE.Group();
+      tvWallG.userData.partName = 'Smart TV 50" treo Cột C5 Phòng khách T1 (1.080×620 mm · Giá treo VESA mặt trước Cột C5 tâm x=7,18m, H=+1,22m, z=0,28m · Bỏ kệ sàn rộng lối đi · Cách HKT2 12cm · Cách ĐH-PK-T1 tới 85cm · Cân đối Sofa)';
+      tvWallG.add(h.createBox(0.20, 0.20, 0.018, 7.18, 1.23, 0.229, mats.trussSteel, true));
+      tvWallG.add(h.createBox(0.46, 0.055, 0.016, 7.18, 1.24, 0.244, mats.trussSteel, true));
+      tvWallG.add(h.createBox(0.030, 0.34, 0.018, 7.03, 1.22, 0.254, mats.trussSteel, true));
+      tvWallG.add(h.createBox(0.030, 0.34, 0.018, 7.33, 1.22, 0.254, mats.trussSteel, true));
+      tvWallG.add(h.createBox(1.08, 0.62, 0.036, 7.18, 1.22, 0.281, mats.screenDark, true));
+      tvWallG.add(h.createBox(1.084, 0.016, 0.040, 7.18, 0.918, 0.282, mats.trussSteel, true));
+      tvWallG.add(h.createBox(0.016, 0.005, 0.005, 7.18, 0.918, 0.303, mats.pipeSoilRed, false));
+      t1HomeGroup.add(tvWallG);
       buildCafeTable(t1HomeGroup, 2.68, 0, 2.05, 0.92);
-      buildScooter(t1HomeGroup, 7.85, 0, 1.25, Math.PI / 2, mats.scooterRed);
-      buildScooter(t1HomeGroup, 9.05, 0, 1.25, Math.PI / 2, mats.scooterBlue);
+      buildScooter(t1HomeGroup, 5.62, 0.015, 1.18, 0, mats.scooterRed, 'Xe máy tay ga màu Đỏ (Xếp gọn dưới gầm cầu thang Vế 2)');
+      buildScooter(t1HomeGroup, 6.30, 0.015, 1.44, 0, mats.scooterBlue, 'Xe máy tay ga màu Xanh (Xếp gọn cạnh gầm cầu thang Vế 2)');
 
       t1CafeGroup.add(h.createBox(1.85, 1.02, 0.56, 2.15, 0.51, 2.38, mats.oakDark));
       t1CafeGroup.add(h.createBox(1.92, 0.04, 0.64, 2.15, 1.04, 2.38, mats.graniteBlack));
@@ -447,11 +597,11 @@ window.House3D.modules = window.House3D.modules || {};
       furnT2Group.add(f2BalcDecor);
 
       // Máy giặt cửa ngang khu giặt chung Sảnh Giữa Tầng 2:
-      // - Sau khi mở rộng bản sàn BTCT Sảnh Giữa lùi tới z = 1,04 m (thoát đầu Vế 1 đạt 2,14 m không chạm đầu!),
-      //   Đẩy gọn Máy giặt sát vào góc tường & lan can mới (x = 4.56, z = 1.36 -> z = 1.07..1.65), mở rộng khoảng sân đứng thao tác phía trước tới 2,51 m!
+      // - Đặt gọn cạnh lan can lỗ thang (x = 4,71, z = 1,58 -> dịch ra khỏi tường thêm 15 cm so với vị trí cũ 4,56 m,
+      //   cách tường x = 4,24 m khoảng 17 cm cho thoáng ống nước & chân thang sắt áp tường)!
       var laundryG = new THREE.Group();
-      laundryG.userData.partName = 'Máy giặt cửa ngang & Vòi cấp Sảnh T2 (Đã lùi gọn sát bản sàn mở rộng z=1,04m, tăng gấp đôi không gian đứng thao tác phía trước!)';
-      laundryG.position.set(4.56, 0.016, 1.36);
+      laundryG.userData.partName = 'Máy giặt cửa ngang & Vòi cấp Sảnh T2 (Dịch ra cách tường 17 cm, gọn cạnh lan can z=1,29..1,87m)';
+      laundryG.position.set(4.71, 0.016, 1.58);
       laundryG.rotation.y = 0;
       laundryG.add(h.createBox(0.60, 0.85, 0.58, 0, 0.425, 0, mats.washer, true));
       // Viền cửa lồng giặt mạ Crôm + Kính đen + Tay mở cửa + Ngăn xà phòng & Núm xoay chương trình ở mặt trước (+Z = +0.295) hướng thẳng ra ngoài!
@@ -468,14 +618,14 @@ window.House3D.modules = window.House3D.modules || {};
       dialKnob.rotation.x = Math.PI / 2;
       laundryG.add(dialKnob);
       laundryG.add(h.createBox(0.14, 0.045, 0.020, 0.18, 0.77, 0.298, mats.screenDark, false));     // Màn hình LED thời gian giặt
-      // Vòi nước cấp máy giặt mạ Crôm thò rõ ra khỏi tường trái x=4.25 (cao 0,94 m) + Dây cấp xanh & Ống xả sau lưng máy giặt!
-      laundryG.add(h.createCyl(0.024, 0.024, 0.016, 12, -0.37, 0.92, -0.14, mats.stainless));
-      var wmTap = h.createCyl(0.012, 0.012, 0.09, 10, -0.32, 0.92, -0.14, mats.stainless);
+      // Vòi nước cấp máy giặt mạ Crôm giữ sát tường trái x=4.25 (cao 0,94 m) + Dây cấp xanh & Ống xả nối gọn sau lưng máy giặt!
+      laundryG.add(h.createCyl(0.024, 0.024, 0.016, 12, -0.47, 0.92, -0.14, mats.stainless));
+      var wmTap = h.createCyl(0.012, 0.012, 0.09, 10, -0.42, 0.92, -0.14, mats.stainless);
       wmTap.rotation.z = Math.PI / 2;
       laundryG.add(wmTap);
-      laundryG.add(h.createBox(0.045, 0.010, 0.016, -0.30, 0.95, -0.14, mats.pipeSupplyBlue, false)); // Tay gạt mở nước cấp máy giặt
-      laundryG.add(h.createCyl(0.009, 0.009, 0.18, 8, -0.28, 0.82, -0.16, mats.pipeSupplyBlue));      // Dây cấp nước vào máy
-      laundryG.add(h.createCyl(0.015, 0.015, 0.52, 8, -0.26, 0.34, -0.24, mats.pipeWasteGreen));      // Ống xả máy giặt cắm vào cổ thu âm sàn
+      laundryG.add(h.createBox(0.045, 0.010, 0.016, -0.40, 0.95, -0.14, mats.pipeSupplyBlue, false)); // Tay gạt mở nước cấp máy giặt
+      laundryG.add(h.createCyl(0.009, 0.009, 0.18, 8, -0.35, 0.82, -0.16, mats.pipeSupplyBlue));      // Dây cấp nước vào máy
+      laundryG.add(h.createCyl(0.015, 0.015, 0.52, 8, -0.33, 0.34, -0.24, mats.pipeWasteGreen));      // Ống xả máy giặt cắm vào cổ thu âm sàn
       furnT2Group.add(laundryG);
 
       // Hàm dựng BÀN BẾP MINI KHÉP KÍN CHO PHÒNG THUÊ TẦNG 2 (Tủ dưới 1,14×0,48×0,81m + Chậu rửa đơn lõm thật 18cm + Vòi nước + Bếp ga/từ mini + Giá treo bát đĩa 2 tầng)
@@ -487,12 +637,59 @@ window.House3D.modules = window.House3D.modules || {};
         kg.rotation.y = rotY || 0;
         var w = 1.14, d = 0.48, hTop = 0.81;
 
-        // Thùng tủ dưới cánh trắng + chân đế + Mặt bàn đá đen khoét lỗ thật cho Chậu rửa đơn bên trái (-0.28)
-        kg.add(h.createBox(w, 0.77, d - 0.02, 0, 0.385, -d / 2, mats.oakDark, true));
-        kg.add(h.createBox(0.54, 0.68, 0.02, -0.28, 0.41, -d + 0.01, mats.cabinetWhite, true)); // Cánh khoang dưới chậu rửa
-        kg.add(h.createBox(0.54, 0.68, 0.02, 0.28, 0.41, -d + 0.01, mats.cabinetWhite, true));  // Cánh khoang dưới bếp
-        kg.add(h.createBox(0.016, 0.12, 0.024, -0.05, 0.48, -d - 0.006, mats.stainless, false));
-        kg.add(h.createBox(0.016, 0.12, 0.024, 0.05, 0.48, -d - 0.006, mats.stainless, false));
+        // Thùng tủ dưới cánh mở bản lề 90°: KHOÉT RỖNG KHOANG TRÁI DƯỚI CHẬU RỬA (lọt lòng 534×435×460 mm tới bầu xả) ĐỂ LẮP BẪY MỠ INOX 304 MINI 15L!
+        var boxD = d - 0.02;
+        kg.add(h.createBox(0.57, 0.77, boxD, 0.285, 0.385, -d / 2, mats.oakDark, true)); // Khoang phải dưới bếp từ
+        // Khoang trái rỗng dưới chậu rửa (lx = -0.57 .. 0.00)
+        kg.add(h.createBox(0.018, 0.77, boxD, -0.561, 0.385, -d / 2, mats.oakDark, true)); // Vách trái
+        kg.add(h.createBox(0.57, 0.77, 0.016, -0.285, 0.385, -0.008, mats.oakDark, false)); // Vách hậu
+        kg.add(h.createBox(0.56, 0.024, boxD, -0.285, 0.012, -d / 2, mats.kDoorWhite, true)); // Đáy nhựa PVC chống nước
+        kg.add(h.createBox(0.55, 0.08, 0.020, -0.285, 0.738, -d + 0.015, mats.oak, true)); // Thanh trán trên trước chậu
+
+        // 2 Cánh cửa bản lề mở 90° (nối vào cabDoors để bấm nút Mở Tủ / nhấp đúp xem trực tiếp Bẫy mỡ Inox 15L bên trong!)
+        var leftDoorPiv = new THREE.Group();
+        leftDoorPiv.userData.partName = 'Cánh khoang Chậu rửa & Bẫy mỡ Inox 15L Bếp mini T2 (Mở 90° kiểm tra & tháo rắc-co vệ sinh)';
+        leftDoorPiv.position.set(-0.555, 0.41, -d + 0.01);
+        leftDoorPiv.add(h.createBox(0.54, 0.68, 0.02, 0.27, 0, 0, mats.cabinetWhite, true));
+        leftDoorPiv.add(h.createBox(0.016, 0.12, 0.024, 0.50, 0.07, -0.016, mats.stainless, false));
+        kg.add(leftDoorPiv);
+        cabDoors.push({ pivot: leftDoorPiv, closedRotY: 0, openDeltaY: Math.PI * 0.50, boxNode: leftDoorPiv });
+
+        var rightDoorPiv = new THREE.Group();
+        rightDoorPiv.userData.partName = 'Cánh khoang dưới Bếp từ mini T2 (Mở 90°)';
+        rightDoorPiv.position.set(0.555, 0.41, -d + 0.01);
+        rightDoorPiv.add(h.createBox(0.54, 0.68, 0.02, -0.27, 0, 0, mats.cabinetWhite, true));
+        rightDoorPiv.add(h.createBox(0.016, 0.12, 0.024, -0.50, 0.07, -0.016, mats.stainless, false));
+        kg.add(rightDoorPiv);
+        cabDoors.push({ pivot: rightDoorPiv, closedRotY: 0, openDeltaY: -Math.PI * 0.50, boxNode: rightDoorPiv });
+
+        // BẪY MỠ INOX 304 MINI 15L (3 ngăn lọc rác + tách mỡ + thoát sạch: 340×240×240 mm, gioăng EPDM + 4 khóa kẹp kín mùi + 2 rắc-co tháo nhanh Ø42/Ø48)
+        var gtG = new THREE.Group();
+        gtG.userData.partName = 'Bẫy mỡ Inox 304 mini 15L (340×240×240 mm · Gioăng EPDM + 4 khóa tai kẹp kín mùi · 2 rắc-co tháo nhanh bê ra ban công/WC rửa)';
+        gtG.position.set(-0.310, 0.025, -0.240);
+        gtG.add(h.createBox(0.34, 0.23, 0.24, 0, 0.115, 0, mats.stainless, true)); // Thân hộp Inox 304
+        gtG.add(h.createBox(0.346, 0.008, 0.246, 0, 0.230, 0, mats.screenDark, false)); // Ron cao su EPDM đen kín mùi
+        gtG.add(h.createBox(0.348, 0.014, 0.248, 0, 0.241, 0, mats.stainless, true)); // Nắp Inox kín
+        gtG.add(h.createBox(0.09, 0.018, 0.018, 0, 0.256, 0, mats.steel, false)); // Tay cầm nắp
+        // 4 chốt khóa tai kẹp góc ép chặt ron EPDM
+        [[-0.14, -0.125], [0.14, -0.125], [-0.14, 0.125], [0.14, 0.125]].forEach(function (lc) {
+          gtG.add(h.createBox(0.024, 0.044, 0.014, lc[0], 0.218, lc[1], mats.pipeHotOrange, false));
+        });
+        // 2 rắc-co tháo nhanh Ø42/Ø48 hai hông (trái: đầu vào cao 0,20m; phải: đầu ra cao 0,17m)
+        var unionIn = h.createCyl(0.026, 0.026, 0.036, 12, -0.185, 0.195, 0, mats.pipeWasteGreen);
+        unionIn.rotation.z = Math.PI / 2;
+        gtG.add(unionIn);
+        var unionOut = h.createCyl(0.026, 0.026, 0.036, 12, 0.185, 0.165, 0, mats.pipeWasteGreen);
+        unionOut.rotation.z = Math.PI / 2;
+        gtG.add(unionOut);
+        kg.add(gtG);
+        // Ống nối từ rốn chậu (-0.28; 0.62; -0.25) -> đầu vào trái (-0.505; 0.22; -0.24) & từ đầu ra phải (-0.115; 0.19; -0.24) -> lỗ chờ sàn (-0.10; 0.00; -0.23)
+        kg.add(h.createCyl(0.020, 0.020, 0.18, 10, -0.28, 0.53, -0.25, mats.pipeWasteGreen));
+        var inHoriz = h.createCyl(0.019, 0.019, 0.225, 10, -0.3925, 0.44, -0.245, mats.pipeWasteGreen);
+        inHoriz.rotation.z = Math.PI / 2;
+        kg.add(inHoriz);
+        kg.add(h.createCyl(0.019, 0.019, 0.22, 10, -0.505, 0.33, -0.24, mats.pipeWasteGreen));
+        kg.add(h.createCyl(0.022, 0.022, 0.19, 10, -0.10, 0.095, -0.23, mats.pipeWasteGreen));
 
         // Mặt đá Granite khoét rỗng lòng Chậu rửa đơn (lỗ x = -0.47..-0.09, z = -0.41..-0.09)
         kg.add(h.createBox(0.10, 0.032, d, -0.52, hTop - 0.016, -d / 2, mats.graniteBlack, true)); // Mép đá trái
@@ -593,7 +790,7 @@ window.House3D.modules = window.House3D.modules || {};
       // Hàm dựng CỤM ĐẦU CHỜ CẤP NƯỚC PPR (CÓ VAN GÓC & NÚT BỊT REN) + ĐẦU CHỜ THOÁT NƯỚC CHẬU BẾP uPVC Ø60 (CÓ NẮP BỊT CHỐNG MÙI) CHO GIAN BẾP PHÒNG 1 & PHÒNG 2:
       function buildKitchenPlumbingStubs(parent, x, y, z, rotY, roomLabel) {
         var sg = new THREE.Group();
-        sg.userData.partName = ' Cụm Đầu chờ Cấp nước PPR Ø25 (có van góc khóa) & Đầu chờ Thoát nước Ø60 (có nắp bịt kín mùi) cho Gian bếp ' + roomLabel + ' — Giữ nguyên sẵn sàng ở chế độ Quán cà phê!';
+        sg.userData.partName = 'Cụm Đầu chờ Cấp nước PPR Ø25 (có van góc khóa) & Đầu chờ Thoát nước uPVC Ø60 xuyên sàn đi treo dưới sàn T2 đấu chung thoát Lavabo WC ' + roomLabel + ' (có nắp bịt kín mùi) — Giữ nguyên sẵn sàng ở chế độ Quán cà phê!';
         sg.position.set(x, y, z);
         sg.rotation.y = rotY || 0;
 
@@ -637,24 +834,40 @@ window.House3D.modules = window.House3D.modules || {};
       buildKitchenPlumbingStubs(p2StubAlign, -1.74, 0, -0.145, 0, 'Phòng 2 Tầng 2');
       t2KitchenStubsGroup.add(p2StubAlign);
 
+      function buildSmallRoomTable(parent, x, y, z, roomLabel) {
+        var tg = new THREE.Group();
+        tg.userData.partName = 'Bàn trà nhỏ ' + roomLabel + ' (Đường kính Ø0,56 × Cao 0,52 m · Kèm 2 đôn ngồi gọn)';
+        tg.position.set(x, y, z);
+        tg.add(h.createCyl(0.28, 0.28, 0.032, 20, 0, 0.52, 0, mats.oak));
+        tg.add(h.createCyl(0.024, 0.024, 0.50, 12, 0, 0.25, 0, mats.steel));
+        tg.add(h.createCyl(0.18, 0.18, 0.018, 16, 0, 0.012, 0, mats.steel));
+        [-0.44, 0.44].forEach(function (dx) {
+          tg.add(h.createCyl(0.15, 0.15, 0.032, 14, dx, 0.36, 0, mats.oakDark));
+          tg.add(h.createCyl(0.018, 0.018, 0.35, 10, dx, 0.175, 0, mats.steel));
+          tg.add(h.createCyl(0.11, 0.11, 0.014, 12, dx, 0.01, 0, mats.steel));
+        });
+        parent.add(tg);
+      }
+
       // --- BỐ TRÍ CHUẨN PHÒNG 1 TẦNG 2 (Đúng yêu cầu mới nhất: Hệ Bếp ga + Chậu rửa + Giá bát lớn treo tường ĐẶT BÊN TRONG GÓC TRÁI x=0.76, còn BÀN LÀM VIỆC ĐỂ RA NGOÀI CỬA x=3.42!) ---
-      buildBed(t2HomeGroup, 2.15, 0, 1.16, 1.60, 2.00, 0, mats.blanketBlue);                       // Giường sát góc cạnh vách đặc WC P1 (x=1.35..2.95)
+      buildBed(t2HomeGroup, 1.95, 0, 1.16, 1.60, 2.00, 0, mats.blanketBlue);                       // Giường sát góc cạnh vách đặc WC P1 (x=1.15..2.75)
       t2HomeGroup.add(h.createBox(0.50, 2.05, 1.16, 0.41, 1.025, 0.76, mats.cabinetWhite, true));  // Tủ áo đẩy gọn sát góc tường bên trong (x=0.16..0.66, z=0.18..1.34)
       buildMiniFridge(t2HomeGroup, 0.42, 0, 2.38, Math.PI / 2);                                    // Tủ lạnh mini góc tường trái cạnh khu bếp
       buildRentalKitchenette(t2HomeGroup, 0.76, 0, 4.15, 0, -1);                                   // BÊN TRONG GÓC (x=0.19..1.33): Bếp ga + Chậu rửa + Giá bát lớn 78cm treo thẳng lên tường góc x=0.16!
       buildWorkDesk(t2HomeGroup, 3.42, 0, 3.74, 1.04, 0.48, Math.PI, 1);                           // BÊN NGOÀI GẦN CỬA VÀO (x=2.90..3.94): Bàn làm việc nhìn thẳng ra cửa sổ phải & ban công!
+      buildSmallRoomTable(t2HomeGroup, 2.10, 0, 2.95, 'Phòng 1 Tầng 2');                           // Bàn nhỏ + 2 đôn đặt gọn khoảng trống giữa phòng
 
-      // --- BỐ TRÍ TƯƠNG TỰ ĐỐI VỚI PHÒNG 2 TẦNG 2 (Cửa đôi mặt tiền ở giữa + 2 Cửa sổ 2 bên: Giường sát góc cạnh WC P2 · Tủ đẩy góc tường trong · Trái Bàn làm việc nhìn ra ban công · Phải Bếp + Chậu rửa + Giá bát) ---
+      // --- BỐ TRÍ PHÒNG 2 TẦNG 2 (Đã đổi chỗ Bàn làm việc ra cửa sổ mặt ngõ 8m & chuyển Tủ lạnh mini sang bên phải cửa đôi mặt tiền!) ---
       buildBed(t2HomeGroup, 8.22, 0, 1.16, 1.60, 2.00, 0, mats.blanketSage);                       // Giường sát góc cạnh vách WC P2 (x=7.42..9.02)
       t2HomeGroup.add(h.createBox(1.12, 2.05, 0.50, 9.88, 1.025, 0.41, mats.cabinetWhite, true));  // Tủ áo đẩy sát góc tường bên trong Trục B
-      buildMiniFridge(t2HomeGroup, 7.62, 0, 3.86, Math.PI);                                        // Tủ lạnh mini góc phòng gần khu bếp
-      // Đặt Hệ Bếp + Chậu rửa + Giá bát lớn của Phòng 2 ở BÊN TRÁI cửa gỗ đôi (lx = -1.46, sát góc cột CB1 x=7.96 -> ống thoát chỉ đi 0,8m là thả THẲNG ĐỨNG xuống dưới!)
-      // và Bàn làm việc ở BÊN PHẢI cửa gỗ đôi (lx = +1.42) nhìn thẳng ra cửa sổ phải & ban công mặt tiền!
+      buildWorkDesk(t2HomeGroup, 6.84, 0, 3.74, 0.98, 0.48, Math.PI, 1);                           // Bàn làm việc đặt ngay trước cửa sổ mặt ngõ 8m (x=6.36..7.04)
+      buildSmallRoomTable(t2HomeGroup, 9.68, 0, 1.42, 'Phòng 2 Tầng 2');                           // Bàn nhỏ + 2 đôn đặt gọn khoảng trống bên phải giường, cách xa khu bếp!
+      buildMiniFridge(t2HomeGroup, 11.16, 0, 0.44, -Math.PI / 4);                                  // Tủ lạnh mini 90L kê sát góc nhọn Phòng 2, quay mặt tủ hướng về phía bếp!
+      // Đặt Hệ Bếp + Chậu rửa + Giá bát lớn của Phòng 2 ở BÊN TRÁI cửa gỗ đôi (lx = -1.46)
       var p2BalcAlign = new THREE.Group();
       p2BalcAlign.position.set(9.995, 0, 2.305);
       p2BalcAlign.rotation.y = Math.PI / 4;
       buildRentalKitchenette(p2BalcAlign, -1.46, 0, -0.15, 0, 0);                                   // Giá bát lớn treo áp thẳng lên mảng tường đặc 1,04m bên trái cửa sổ P2 (0% lòi tường)!
-      buildWorkDesk(p2BalcAlign, 1.42, 0, -0.52, 1.02, 0.48, Math.PI, 1);                           // Bên phải cửa đôi nhìn ra cửa sổ mặt tiền & ban công!
       t2HomeGroup.add(p2BalcAlign);
 
       t2CafeGroup.add(h.createBox(0.58, 0.42, 2.65, 0.45, 0.21, 1.75, mats.sofaGreen));

@@ -25,6 +25,9 @@ window.House3D.modules = window.House3D.modules || {};
       var WC2_H = C.WC2_H;
 
       var mepGroup = g.mepGroup;
+      var mepT1Group = g.mepT1Group || mepGroup;
+      var mepT2Group = g.mepT2Group || mepGroup;
+      var mepUnderSlabT2Group = g.mepUnderSlabT2Group || mepT2Group;
       var mechT1Group = g.mechT1Group;
       var mechT2Group = g.mechT2Group;
       var exhaustT1Group = g.exhaustT1Group || mechT1Group;
@@ -34,17 +37,29 @@ window.House3D.modules = window.House3D.modules || {};
       var slopesT2Group = g.slopesT2Group;
       var cabDoors = ctx.refs.cabinetDoors = ctx.refs.cabinetDoors || [];
 
-      function addPipeRoute(pts, radius, mat) {
+      function addPipeRouteTo(targetG, pts, radius, mat) {
         for (var i = 0; i < pts.length - 1; i++) {
           var p1 = new THREE.Vector3(pts[i][0], pts[i][1], pts[i][2]);
           var p2 = new THREE.Vector3(pts[i + 1][0], pts[i + 1][1], pts[i + 1][2]);
-          mepGroup.add(h.createSegmentTube(p1, p2, radius, mat));
+          targetG.add(h.createSegmentTube(p1, p2, radius, mat));
           if (i > 0) {
             var joint = new THREE.Mesh(new THREE.SphereGeometry(radius * 1.18, 10, 8), mat);
             joint.position.copy(p1);
-            mepGroup.add(joint);
+            targetG.add(joint);
           }
         }
+      }
+
+      function addPipeRouteT1(pts, radius, mat) {
+        addPipeRouteTo(mepT1Group, pts, radius, mat);
+      }
+
+      function addPipeRouteT2(pts, radius, mat) {
+        addPipeRouteTo(mepT2Group, pts, radius, mat);
+      }
+
+      function addPipeRoute(pts, radius, mat) {
+        addPipeRouteTo(mepT1Group, pts, radius, mat);
       }
 
       function addExhaustPipePath(parentG, pts) {
@@ -160,9 +175,20 @@ window.House3D.modules = window.House3D.modules || {};
         return hg;
       }
 
-      // 1. Hộp kỹ thuật đứng HKT1 (sát trái Cột 2-B) & HKT2 (góc trái WC P2, ngoài Đài DC2)
-      mepGroup.add(h.createBox(0.22, F1_H + WC1_H, 0.22, 4.01, (F1_H + WC1_H) / 2, 0.33, mats.shaftBoxMat, true));
-      mepGroup.add(h.createBox(0.22, F1_H + WC2_H, 0.22, 6.41, (F1_H + WC2_H) / 2, 0.33, mats.shaftBoxMat, true));
+      // 1. Hộp kỹ thuật đứng HKT1 (sát trái Cột 2-B) & HKT2 (góc trái WC P2, ngoài Đài DC2) — Tách riêng đoạn Tầng 1 & Tầng 2
+      var hkt1T1 = h.createBox(0.22, F1_H, 0.22, 4.01, F1_H / 2, 0.33, mats.shaftBoxMat, true);
+      hkt1T1.userData.partName = 'Hộp kỹ thuật đứng HKT1 — Đoạn Tầng 1 (x=4,01m, z=0,33m · Né Cột 2-B)';
+      mepT1Group.add(hkt1T1);
+      var hkt1T2 = h.createBox(0.22, WC1_H, 0.22, 4.01, F1_H + WC1_H / 2, 0.33, mats.shaftBoxMat, true);
+      hkt1T2.userData.partName = 'Hộp kỹ thuật đứng HKT1 — Đoạn Tầng 2 (x=4,01m, z=0,33m · Trục Téc 1500L)';
+      mepT2Group.add(hkt1T2);
+
+      var hkt2T1 = h.createBox(0.22, F1_H, 0.22, 6.41, F1_H / 2, 0.33, mats.shaftBoxMat, true);
+      hkt2T1.userData.partName = 'Hộp kỹ thuật đứng HKT2 — Đoạn Tầng 1 (x=6,41m, z=0,33m · Ngoài Đài DC2)';
+      mepT1Group.add(hkt2T1);
+      var hkt2T2 = h.createBox(0.22, WC2_H, 0.22, 6.41, F1_H + WC2_H / 2, 0.33, mats.shaftBoxMat, true);
+      hkt2T2.userData.partName = 'Hộp kỹ thuật đứng HKT2 — Đoạn Tầng 2 (x=6,41m, z=0,33m · Góc trái WC P2)';
+      mepT2Group.add(hkt2T2);
 
       // 2. TÁCH RIÊNG BỂ PHỐT 3 NGĂN & BỂ NƯỚC NGẦM RA KHỎI PHẦN KẾT CẤU (g.underTanksGroup — Khi tắt Kết cấu vẫn hiển thị rõ 2 Bể ngầm!):
       var underTanksGroup = g.underTanksGroup || g.structExistGroup;
@@ -170,19 +196,19 @@ window.House3D.modules = window.House3D.modules || {};
       var septicBoxG = new THREE.Group();
       septicBoxG.userData.partName = 'Bể phốt 3 ngăn BTCT (1,80×2,40×1,10m · Tách lớp riêng hiển thị ngay cả khi ẩn Kết cấu)';
       septicBoxG.add(h.createBox(1.80, 1.10, 2.40, 3.14, -1.12, 2.14, mats.septicMat, true));
-      septicBoxG.add(h.createBox(0.08, 1.00, 2.30, 3.34, -1.12, 2.14, mats.concrete, false));
-      septicBoxG.add(h.createBox(0.68, 1.00, 0.08, 3.69, -1.12, 2.14, mats.concrete, false));
+      septicBoxG.add(h.createBox(0.08, 1.00, 2.30, 3.34, -1.12, 2.14, mats.stairConcrete, false));
+      septicBoxG.add(h.createBox(0.68, 1.00, 0.08, 3.69, -1.12, 2.14, mats.stairConcrete, false));
       underTanksGroup.add(septicBoxG);
       buildTileInlayHatch600(2.70, 1.50, mats.septicMat, underTanksGroup);
 
-      // Đầu chờ nút bịt ren Inox Ø114 hút bể phốt từ ngoài ngõ (x=2.86, z=4.38 — xe hút đứng ngoài ngõ hút sạch không cần cậy sàn trong nhà!)
+      // Đầu chờ nút bịt ren Inox Ø114 hút bể phốt từ ngoài ngõ (dời sang x=2.36, z=4.38 nhường chỗ phễu xả ống mưa #2 tại x=2.76!)
       var septicCleanout = new THREE.Group();
       septicCleanout.userData.partName = 'Đầu chờ nút bịt ren Inox Ø114 ngoài ngõ để hút Bể phốt từ bên ngoài (Không cần mở nắp sàn trong nhà)';
-      septicCleanout.position.set(2.86, -0.42, 4.38);
+      septicCleanout.position.set(2.36, -0.42, 4.38);
       septicCleanout.add(h.createBox(0.16, 0.028, 0.16, 0, 0, 0, mats.stainless, true));
       septicCleanout.add(h.createCyl(0.052, 0.052, 0.034, 16, 0, 0.006, 0, mats.braceRod));
       g.archT1Group.add(septicCleanout);
-      addPipeRoute([[2.86, -0.44, 4.38], [2.86, -0.82, 3.65], [2.72, -1.42, 1.62]], 0.048, mats.pipeSoilRed);
+      addPipeRoute([[2.36, -0.44, 4.38], [2.36, -0.82, 3.65], [2.72, -1.42, 1.62]], 0.048, mats.pipeSoilRed);
 
       // 2b) Bể nước sạch ngầm BTCT ~4,6 m³ (Tách lớp riêng khỏi Kết cấu để khi ẩn Kết cấu vẫn hiển thị rõ cả Bể nước & Bể phốt):
       var cleanTankWrap = new THREE.Group();
@@ -195,126 +221,191 @@ window.House3D.modules = window.House3D.modules || {};
       ctx.refs.cleanTankWrap = cleanTankWrap;
 
       // Cụm van phao cơ đầu vào Bể nước ngầm
-      mepGroup.add(h.createCyl(0.08, 0.08, 0.08, 12, 5.88, -0.68, 3.60, mats.pipeHotOrange));
+      mepT1Group.add(h.createCyl(0.08, 0.08, 0.08, 12, 5.88, -0.68, 3.60, mats.pipeHotOrange));
 
-      // HỘP KỸ THUẬT MÁY BƠM HÚT BỂ NGẦM ĐẶT SÁT CHÂN GẦM THẤP VẾ 1 CẦU THANG (x=4.76, z=0.38 sát tường hậu Trục B — lọt gọn trong góc chết dưới chiếu nghỉ cao 1,13m):
-      // -> GIẢI PHÓNG TRỐNG THOÁNG 100% TOÀN BỘ LỐI ĐI & GẦM CAO VẾ 2 (x=5.30..6.20m, cao 2,05->3,30m)!
+      // HỘP KỸ THUẬT MÁY BƠM HÚT BỂ NGẦM ĐẶT GỌN DƯỚI CHÂN CẦU THANG VẾ 1 (x=4.60, z=1.38, cửa mở hướng -X ra lối đi):
+      // -> NHƯỜNG TRỌN VẸN KHÔNG GIAN GẦM CAO VẾ 2 (x=5.30..6.65m) ĐỂ XẾP GỌN 2 XE MÁY!
       var pumpBoxG = new THREE.Group();
-      pumpBoxG.userData.partName = 'Hộp kỹ thuật Máy bơm hút bể ngầm ép sát chân gầm thấp Vế 1 cầu thang (x=4,76m, z=0,38m · Gọn sát tường hậu, 0% vướng lối đi!)';
-      pumpBoxG.position.set(4.76, 0.015, 0.38);
-      pumpBoxG.add(h.createBox(0.58, 0.06, 0.42, 0, 0.03, 0, mats.stairRiser, true));            // Bệ gạch chống ẩm cao 6 cm
-      pumpBoxG.add(h.createBox(0.045, 0.42, 0.42, -0.268, 0.27, 0, mats.wallInner, true));        // Vách trái hộp bơm
-      pumpBoxG.add(h.createBox(0.045, 0.42, 0.42, 0.268, 0.27, 0, mats.wallInner, true));         // Vách phải hộp bơm
-      pumpBoxG.add(h.createBox(0.50, 0.42, 0.045, 0, 0.27, -0.188, mats.wallInner, true));        // Vách sau sát tường hậu Trục B
-      pumpBoxG.add(h.createBox(0.62, 0.028, 0.45, 0, 0.494, 0.01, mats.graniteBlack, true));      // Mặt đá Granite cách âm chống ồn (cao gọn 0,51m)
+      pumpBoxG.userData.partName = 'Hộp kỹ thuật Máy bơm hút bể ngầm bố trí dưới chân cầu thang Vế 1 (x=4,60m, z=1,38m · Cửa mở hướng trái, nhường gầm xếp 2 xe máy!)';
+      pumpBoxG.position.set(4.60, 0.015, 1.38);
+      pumpBoxG.rotation.y = -Math.PI / 2;
+      pumpBoxG.add(h.createBox(0.56, 0.055, 0.44, 0, 0.0275, 0, mats.stairRiser, true));           // Bệ gạch chống ẩm cao 5,5 cm
+      pumpBoxG.add(h.createBox(0.045, 0.388, 0.44, -0.2575, 0.249, 0, mats.wallInner, true));      // Vách trái hộp bơm
+      pumpBoxG.add(h.createBox(0.045, 0.388, 0.44, 0.2575, 0.249, 0, mats.wallInner, true));       // Vách phải hộp bơm
+      pumpBoxG.add(h.createBox(0.47, 0.388, 0.045, 0, 0.249, -0.1975, mats.wallInner, true));      // Vách sau
+      pumpBoxG.add(h.createBox(0.60, 0.028, 0.47, 0, 0.456, 0.01, mats.graniteBlack, true));       // Mặt đá Granite cách âm chống ồn (cao gọn 0,47m)
       var pumpDoorPivot = new THREE.Group();
-      pumpDoorPivot.position.set(-0.245, 0.06, 0.205);
-      pumpDoorPivot.add(h.createBox(0.49, 0.41, 0.018, 0.245, 0.205, 0, mats.kDoorWhite, true));
+      pumpDoorPivot.position.set(-0.235, 0.055, 0.215);
+      pumpDoorPivot.add(h.createBox(0.47, 0.38, 0.018, 0.235, 0.19, 0, mats.kDoorWhite, true));
       for (var plv = 0; plv < 4; plv++) {
-        pumpDoorPivot.add(h.createBox(0.36, 0.012, 0.024, 0.245, 0.11 + plv * 0.065, 0, mats.aluminum, false));
+        pumpDoorPivot.add(h.createBox(0.34, 0.012, 0.024, 0.235, 0.095 + plv * 0.062, 0, mats.aluminum, false));
       }
-      pumpDoorPivot.add(h.createBox(0.016, 0.065, 0.030, 0.44, 0.21, 0.015, mats.stainless, false));
+      pumpDoorPivot.add(h.createBox(0.016, 0.060, 0.030, 0.42, 0.19, 0.015, mats.stainless, false));
       pumpBoxG.add(pumpDoorPivot);
       cabDoors.push({ pivot: pumpDoorPivot, closedRotY: 0, openDeltaY: -Math.PI * 0.56, boxNode: pumpBoxG });
       // Máy bơm ly tâm hút sâu 370W đặt trên đệm cao su giảm chấn + Rắc-co & Van khóa
-      pumpBoxG.add(h.createBox(0.30, 0.020, 0.20, 0.01, 0.072, 0, mats.screenDark, false));
-      pumpBoxG.add(h.createBox(0.22, 0.18, 0.17, -0.04, 0.172, 0, mats.pipeMainFeedCyan, true));
-      var pumpHead = h.createCyl(0.075, 0.075, 0.12, 14, 0.10, 0.18, 0, mats.trussSteel);
+      pumpBoxG.add(h.createBox(0.30, 0.020, 0.20, 0.01, 0.065, 0, mats.screenDark, false));
+      pumpBoxG.add(h.createBox(0.21, 0.17, 0.16, -0.04, 0.160, 0, mats.pipeMainFeedCyan, true));
+      var pumpHead = h.createCyl(0.072, 0.072, 0.11, 14, 0.095, 0.168, 0, mats.trussSteel);
       pumpHead.rotation.z = Math.PI / 2;
       pumpBoxG.add(pumpHead);
-      pumpBoxG.add(h.createCyl(0.018, 0.018, 0.10, 10, 0.13, 0.27, 0, mats.stainless));
-      pumpBoxG.add(h.createBox(0.048, 0.012, 0.015, 0.16, 0.31, 0, mats.pipeSoilRed, false));
+      pumpBoxG.add(h.createCyl(0.018, 0.018, 0.095, 10, 0.12, 0.252, 0, mats.stainless));
+      pumpBoxG.add(h.createBox(0.046, 0.012, 0.015, 0.15, 0.292, 0, mats.pipeSoilRed, false));
       g.archT1Group.add(pumpBoxG);
 
       // 2c) Hố ga thu nước ngoài ngõ 8m (x = 3.24, z = 4.95, mở sâu đáy -1.25m đón đủ 2 tầng cao độ ống) + Bẫy mỡ Inox dưới chậu bếp
-      mepGroup.add(h.createBox(0.64, 0.80, 0.64, 3.24, -0.88, 4.95, mats.structFooting, true));
-      mepGroup.add(h.createBox(0.38, 0.26, 0.30, 1.36, 0.21, 3.85, mats.stainless, true));
+      mepT1Group.add(h.createBox(0.64, 0.80, 0.64, 3.24, -0.88, 4.95, mats.structFooting, true));
+      mepT1Group.add(h.createBox(0.38, 0.26, 0.30, 1.36, 0.21, 3.85, mats.stainless, true));
 
-      // 3. TÉC NƯỚC INOX 1500L LẮP ĐỨNG CHUẨN CATALOGUE SƠN HÀ (Mã SHD1500-F1180 — TỐI ƯU KHÔNG GIAN & ÁP LỰC NƯỚC MẠNH HƠN TÉC NGANG!):
-      //    - Đường kính thân Ø1.180 mm (R = 0,59 m) · Thân trụ đứng 1.240 mm + chỏm cầu + chân đế tròn Inox 14 cm = Tổng cao 1.500 mm (Dung tích thực ~1.520 Lít)
-      //    - Đặt gọn về phía sau sàn nóc WC P1 (tâm x = 3,64 m, z = 0,80 m -> cách mái tôn nghiêng y = 4,18..4,31 m tới 28–41 cm cực thoáng!)
-      //    - Giải phóng khoảng sân thao tác rộng 64 cm phía trước Téc (z = 1,40..2,04 m) để đứng bảo trì từ Thang áp tường & đặt Bơm tăng áp gọn gàng!
-      var tankG = new THREE.Group();
-      tankG.userData.partName = 'Téc nước Inox Sơn Hà 1500L LẮP ĐỨNG (Ø1,18m × Cao 1,50m · Tiết kiệm diện tích, áp lực nước mạnh & chừa sân đứng bảo trì 64cm phía trước)';
+      // 3. HAI PHƯƠNG ÁN BỒN NƯỚC INOX TÂN Á TRÊN NÓC WC PHÒNG 1 (1500L F1140 MẶC ĐỊNH & 1200N Ø980):
       var ySlabTop = WC1_H + 0.12; // Mặt trên sàn BTCT nóc WC P1 (2,40 m)
-      var tankStandH = 0.14;
-      var tankBodyH = 1.24;
-      var yTankCenter = ySlabTop + tankStandH + tankBodyH * 0.5; // 3,16 m -> Đỉnh nắp bồn = 3,90 m (dưới mái tôn 4,18..4,31 m rất thoáng!)
-      tankG.position.set(3.64, yTankCenter, 0.80);
+      function buildTanAHorizontalTank(cfg) {
+        var tg = new THREE.Group();
+        tg.userData.partName = cfg.partName;
+        var R = cfg.diam * 0.5;
+        var BODY_L = cfg.bodyL;
+        var DOME_DEPTH = (cfg.totalL - BODY_L) * 0.5;
+        var STAND_W = cfg.standW;
+        var STAND_L = cfg.standL;
+        var STAND_SIDE_H = cfg.standSideH;
+        var Y_AXIS = cfg.botClear + R;
+        var yCylTop = cfg.botClear + cfg.diam;
+        tg.position.set(cfg.posX, ySlabTop, cfg.posZ);
 
-      // Thân trụ Inox đứng Ø1.180 mm
-      var tankCyl = h.createCyl(0.59, 0.59, tankBodyH, 28, 0, 0, 0, mats.stainless);
-      h.addEdges(tankCyl, 28);
-      tankG.add(tankCyl);
-      // Chỏm cầu bo tròn đỉnh bồn đứng & đáy bồn đứng
-      var topDome = new THREE.Mesh(new THREE.SphereGeometry(0.59, 26, 14, 0, Math.PI * 2, 0, Math.PI * 0.5), mats.stainless);
-      topDome.scale.set(1, 0.19, 1);
-      topDome.position.set(0, tankBodyH * 0.5, 0);
-      tankG.add(topDome);
-      var botDome = new THREE.Mesh(new THREE.SphereGeometry(0.59, 26, 12, 0, Math.PI * 2, 0, Math.PI * 0.5), mats.stainless);
-      botDome.scale.set(1, 0.10, 1);
-      botDome.rotation.x = Math.PI;
-      botDome.position.set(0, -tankBodyH * 0.5, 0);
-      tankG.add(botDome);
+        // Thân trụ Inox nằm ngang dọc trục Z
+        var tankCyl = h.createCyl(R, R, BODY_L, 32, 0, Y_AXIS, 0, mats.stainless);
+        tankCyl.rotation.x = Math.PI / 2;
+        h.addEdges(tankCyl, 28);
+        tg.add(tankCyl);
 
-      // 4 Vòng gân lốc ngang tăng cứng thân Téc đứng Sơn Hà + Nắp thăm Ø420 trên đỉnh téc quay về phía sân đứng phía trước (+Z)
-      [-0.44, -0.15, 0.15, 0.44].forEach(function (yr) {
-        var ribRing = new THREE.Mesh(new THREE.TorusGeometry(0.593, 0.008, 8, 28), mats.steel);
-        ribRing.rotation.x = Math.PI / 2;
-        ribRing.position.set(0, yr, 0);
-        tankG.add(ribRing);
+        // 2 Chỏm cầu bo tròn hai đầu bồn (±Z)
+        var domeScaleY = DOME_DEPTH / R;
+        var frontDome = new THREE.Mesh(new THREE.SphereGeometry(R, 28, 14, 0, Math.PI * 2, 0, Math.PI * 0.5), mats.stainless);
+        frontDome.scale.set(1, domeScaleY, 1);
+        frontDome.rotation.x = Math.PI / 2;
+        frontDome.position.set(0, Y_AXIS, BODY_L * 0.5);
+        tg.add(frontDome);
+
+        var backDome = new THREE.Mesh(new THREE.SphereGeometry(R, 28, 14, 0, Math.PI * 2, 0, Math.PI * 0.5), mats.stainless);
+        backDome.scale.set(1, domeScaleY, 1);
+        backDome.rotation.x = -Math.PI / 2;
+        backDome.position.set(0, Y_AXIS, -BODY_L * 0.5);
+        tg.add(backDome);
+
+        // 5 Vòng gân lốc tăng cứng thân bồn ngang
+        [-0.46, -0.23, 0, 0.23, 0.46].forEach(function (zr) {
+          var ribRing = new THREE.Mesh(new THREE.TorusGeometry(R + 0.004, 0.007, 8, 32), mats.steel);
+          ribRing.position.set(0, Y_AXIS, zr);
+          tg.add(ribRing);
+        });
+
+        // Nắp thăm trung tâm đỉnh bồn
+        tg.add(h.createCyl(0.19, 0.21, 0.045, 20, 0, cfg.lidY, 0, mats.stainless));
+        tg.add(h.createBox(0.06, 0.020, 0.04, 0, cfg.lidY + 0.030, 0, mats.steel, false));
+
+        // Chân đế Inox chuẩn Tân Á với thanh giằng chữ V hai bên hông & thanh ôm đáy
+        var sxHalf = STAND_W * 0.5 - 0.018;
+        var szHalf = STAND_L * 0.5 - 0.018;
+        var barT = 0.036;
+        [-1, 1].forEach(function (sx) {
+          var px = sx * sxHalf;
+          tg.add(h.createBox(barT, barT, STAND_L, px, barT * 0.5, 0, mats.steel, true));
+          tg.add(h.createBox(barT, barT, STAND_L, px, STAND_SIDE_H - barT * 0.5, 0, mats.steel, true));
+          tg.add(h.createSegmentTube(
+            new THREE.Vector3(px, STAND_SIDE_H - barT * 0.5, -szHalf),
+            new THREE.Vector3(px, barT * 0.5, 0),
+            0.016, mats.steel
+          ));
+          tg.add(h.createSegmentTube(
+            new THREE.Vector3(px, STAND_SIDE_H - barT * 0.5, szHalf),
+            new THREE.Vector3(px, barT * 0.5, 0),
+            0.016, mats.steel
+          ));
+        });
+        [-1, 1].forEach(function (sz) {
+          var pz = sz * szHalf;
+          tg.add(h.createBox(STAND_W, barT, barT, 0, barT * 0.5, pz, mats.steel, true));
+          tg.add(h.createBox(STAND_W - 0.06, 0.028, 0.028, 0, 0.14, pz, mats.steel, true));
+          [-1, 1].forEach(function (sx) {
+            var px = sx * sxHalf;
+            tg.add(h.createBox(barT, STAND_SIDE_H, barT, px, STAND_SIDE_H * 0.5, pz, mats.steel, true));
+            tg.add(h.createSegmentTube(
+              new THREE.Vector3(px, STAND_SIDE_H - barT * 0.5, pz),
+              new THREE.Vector3(sx * (STAND_W * 0.25), barT * 0.5, pz),
+              0.016, mats.steel
+            ));
+          });
+        });
+
+        // 4 Đầu cút kỹ thuật: nước vào (Ø20), van phao + Radar ST-70AB (Ø20), nước ra (Ø40) & xả cặn (Ø20)
+        tg.add(h.createCyl(0.022, 0.024, 0.04, 12, 0, yCylTop + 0.01, cfg.inletZ, mats.stainless));
+        tg.add(h.createCyl(0.022, 0.024, 0.04, 12, 0, yCylTop + 0.01, cfg.floatZ, mats.stainless));
+        tg.add(h.createBox(0.078, 0.095, 0.078, 0, yCylTop + 0.065, cfg.floatZ, mats.pipeHotOrange, true));
+        var gland = h.createCyl(0.014, 0.014, 0.032, 10, 0.052, yCylTop + 0.06, cfg.floatZ, mats.elecPanelMat);
+        gland.rotation.z = Math.PI / 2;
+        tg.add(gland);
+        tg.add(h.createSegmentTube(
+          new THREE.Vector3(0.068, yCylTop + 0.06, cfg.floatZ),
+          new THREE.Vector3(cfg.floatWireX, yCylTop + 0.06, cfg.floatZ),
+          0.011, mats.pipeHotOrange
+        ));
+        var outletStub = h.createCyl(0.026, 0.028, 0.06, 14, 0, cfg.outletY, cfg.outletZ, mats.stainless);
+        outletStub.rotation.x = Math.PI / 2;
+        tg.add(outletStub);
+        tg.add(h.createCyl(0.018, 0.018, 0.05, 10, 0, cfg.botClear - 0.02, cfg.drainZ, mats.stainless));
+        tg.add(h.createBox(0.045, 0.016, 0.016, 0.02, cfg.botClear - 0.045, cfg.drainZ, mats.pipeSoilRed, false));
+        return tg;
+      }
+
+      // PA1 (Mặc định): Bồn nước Inox Tân Á 1500L Ngang F1140 (1.525×1.200×1.360 mm)
+      var tank1500Group = buildTanAHorizontalTank({
+        partName: 'PA1: Bồn nước Inox Tân Á 1500L Ngang F1140 (Ø1.140 · 1.525×1.200×1.360 mm · Nặng ~1,55 tấn · Hở mái 48cm)',
+        posX: 3.56, posZ: 1.00,
+        diam: 1.140, bodyL: 1.220, totalL: 1.525,
+        standW: 1.200, standL: 1.090, standSideH: 0.640, botClear: 0.160, lidY: 1.320,
+        inletZ: -0.38, floatZ: 0.38, outletY: 0.24, outletZ: 0.70, drainZ: 0.35, floatWireX: 0.50
       });
-      tankG.add(h.createCyl(0.20, 0.21, 0.06, 18, 0, tankBodyH * 0.5 + 0.11, 0.22, mats.stainless));
+      wc2TankGroup.add(tank1500Group);
 
-      // RƠ-LE PHAO ĐIỆN NỔI TỰ ĐỘNG (RADAR ST-70AB màu cam) lắp trên chỏm sau đỉnh Téc đứng (z = -0.18, dưới chỗ mái cao 4,26m!)
-      var yTopCap = tankBodyH * 0.5 + 0.10;
-      tankG.add(h.createCyl(0.032, 0.035, 0.04, 12, 0.22, yTopCap, -0.18, mats.stainless));
-      tankG.add(h.createBox(0.078, 0.105, 0.078, 0.22, yTopCap + 0.065, -0.18, mats.pipeHotOrange, true));
-      var gland = h.createCyl(0.014, 0.014, 0.032, 10, 0.27, yTopCap + 0.05, -0.18, mats.elecPanelMat);
-      gland.rotation.z = Math.PI / 2;
-      tankG.add(gland);
-      var floatWirePts = [
-        [0.28, yTopCap + 0.05, -0.18], [0.46, yTopCap + 0.05, -0.42],
-        [0.46, -tankBodyH * 0.5 - 0.12, -0.42], [0.40, -tankBodyH * 0.5 - 0.12, -0.46]
-      ];
-      for (var fwi = 0; fwi < floatWirePts.length - 1; fwi++) {
-        var fp1 = new THREE.Vector3(floatWirePts[fwi][0], floatWirePts[fwi][1], floatWirePts[fwi][2]);
-        var fp2 = new THREE.Vector3(floatWirePts[fwi + 1][0], floatWirePts[fwi + 1][1], floatWirePts[fwi + 1][2]);
-        tankG.add(h.createSegmentTube(fp1, fp2, 0.011, mats.pipeHotOrange));
-      }
+      // PA2 (Tùy chọn 1200L): Bồn nước Inox Tân Á 1200N Ø980 (1.445×1.020×1.195 mm)
+      var tank1200Group = buildTanAHorizontalTank({
+        partName: 'PA2: Bồn nước Inox Tân Á 1200N Ø980 (Ø980 · 1.445×1.020×1.195 mm · Nặng ~1,24 tấn · Hở mái 64,5cm · Hông phải thoáng 31cm)',
+        posX: 3.48, posZ: 0.96,
+        diam: 0.980, bodyL: 1.220, totalL: 1.445,
+        standW: 1.020, standL: 1.090, standSideH: 0.550, botClear: 0.170, lidY: 1.155,
+        inletZ: -0.36, floatZ: 0.36, outletY: 0.24, outletZ: 0.66, drainZ: 0.32, floatWireX: 0.58
+      });
+      tank1200Group.visible = false;
+      wc2TankGroup.add(tank1200Group);
 
-      // Chân đế vành tròn Inox 304 có 6 chân trụ khóa nở xuống sàn BTCT chống bão cho Téc đứng 1500L
-      var standRing = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.020, 10, 28), mats.steel);
-      standRing.rotation.x = Math.PI / 2;
-      standRing.position.set(0, -tankBodyH * 0.5 - 0.02, 0);
-      tankG.add(standRing);
-      var botRing = new THREE.Mesh(new THREE.TorusGeometry(0.57, 0.018, 10, 28), mats.steel);
-      botRing.rotation.x = Math.PI / 2;
-      botRing.position.set(0, -tankBodyH * 0.5 - tankStandH + 0.018, 0);
-      tankG.add(botRing);
-      for (var li = 0; li < 6; li++) {
-        var angL = (li / 6) * Math.PI * 2;
-        tankG.add(h.createBox(0.042, tankStandH, 0.042, Math.cos(angL) * 0.565, -tankBodyH * 0.5 - tankStandH * 0.5, Math.sin(angL) * 0.565, mats.steel, true));
-      }
-      wc2TankGroup.add(tankG);
+      var mepTank1500Group = new THREE.Group();
+      var mepTank1200Group = new THREE.Group();
+      mepTank1200Group.visible = false;
+      mepT2Group.add(mepTank1500Group, mepTank1200Group);
 
-      // GỜ BÊ TÔNG CHẮN TRÀN 4 PHÍA + PHỄU THOÁT SỰ CỐ SÀN TRẦN ĐẶT TÉC ĐỨNG 1500L:
-      wc2TankGroup.add(h.createBox(1.34, 0.08, 0.06, 3.68, ySlabTop + 0.04, 2.06, mats.concrete, true));
-      wc2TankGroup.add(h.createBox(1.34, 0.08, 0.06, 3.68, ySlabTop + 0.04, 0.16, mats.concrete, true));
-      wc2TankGroup.add(h.createBox(0.06, 0.08, 1.96, 3.04, ySlabTop + 0.04, 1.11, mats.concrete, true));
+      // GỜ BÊ TÔNG CHẮN TRÀN 4 PHÍA + PHỄU THOÁT SỰ CỐ SÀN TRẦN ĐẶT BỒN NGANG 1500L:
+      wc2TankGroup.add(h.createBox(1.54, 0.08, 0.06, 3.58, ySlabTop + 0.04, 2.06, mats.concrete, true));
+      wc2TankGroup.add(h.createBox(1.54, 0.08, 0.06, 3.58, ySlabTop + 0.04, 0.16, mats.concrete, true));
+      wc2TankGroup.add(h.createBox(0.06, 0.08, 1.96, 2.84, ySlabTop + 0.04, 1.11, mats.concrete, true));
       wc2TankGroup.add(h.createBox(0.06, 0.08, 1.96, 4.33, ySlabTop + 0.04, 1.11, mats.concrete, true));
-      wc2TankGroup.add(h.createBox(0.14, 0.022, 0.14, 4.14, ySlabTop + 0.012, 1.48, mats.pipeRainTeal, true)); // Phễu thoát sàn Téc đặt thoáng ở sân trước Téc đứng!
-      wc2TankGroup.add(h.createCyl(0.036, 0.030, 0.026, 12, 4.14, ySlabTop + 0.015, 1.48, mats.screenDark));
-      addSlopeArrows(wc2TankGroup, 4.14, 1.48, [[3.22, 1.88], [3.55, 1.85], [3.22, 1.48]], ySlabTop + 0.005);
-      // Ống chống tràn Ø34 từ cổ tràn trên thân Téc đứng 1500L đi xuống Phễu thoát sàn Téc -> chảy thẳng đứng trong HKT1 xuống Tầng 1!
-      addPipeRoute([
-        [4.22, F1_H + yTankCenter + 0.54, 0.80], [4.24, F1_H + yTankCenter + 0.54, 1.48],
-        [4.24, F1_H + ySlabTop + 0.03, 1.48], [4.14, F1_H + ySlabTop + 0.02, 1.48],
-        [4.14, F1_H + ySlabTop - 0.05, 1.48], [4.05, F1_H + ySlabTop - 0.07, 0.30],
-        [4.05, F1_H + 0.04, 0.30], [4.06, F1_H - 0.06, 0.36]
+      wc2TankGroup.add(h.createBox(0.14, 0.022, 0.14, 3.96, ySlabTop + 0.012, 1.62, mats.pipeRainTeal, true)); // Phễu thoát sàn Téc dịch ra z=1,62m (ngoài chân đế 1,545m & thoát hẳn dầm phải x=4,14..4,32m!)
+      wc2TankGroup.add(h.createCyl(0.036, 0.030, 0.026, 12, 3.96, ySlabTop + 0.015, 1.62, mats.screenDark));
+      addSlopeArrows(wc2TankGroup, 3.96, 1.62, [[3.02, 1.88], [3.45, 1.88], [3.02, 1.62]], ySlabTop + 0.005);
+      // Ống chống tràn Ø34 từ cổ tràn thân bồn (tách theo PA1 1500L & PA2 1200L) xuống Phễu thoát sàn Téc (3.96, 1.62) -> chảy thẳng đứng trong HKT1 xuống Tầng 1!
+      addPipeRouteTo(mepTank1500Group, [
+        [4.02, F1_H + ySlabTop + 1.12, 1.48], [4.02, F1_H + ySlabTop + 1.12, 1.62],
+        [4.02, F1_H + ySlabTop + 0.03, 1.62], [3.96, F1_H + ySlabTop + 0.02, 1.62]
+      ], 0.024, mats.pipeWasteGreen);
+      addPipeRouteTo(mepTank1200Group, [
+        [3.88, F1_H + ySlabTop + 0.96, 1.42], [3.96, F1_H + ySlabTop + 0.96, 1.62],
+        [3.96, F1_H + ySlabTop + 0.02, 1.62]
+      ], 0.024, mats.pipeWasteGreen);
+      addPipeRouteT2([
+        [3.96, F1_H + ySlabTop + 0.02, 1.62], [3.96, F1_H + ySlabTop - 0.05, 1.62],
+        [4.05, F1_H + ySlabTop - 0.07, 0.30], [4.05, F1_H + 0.04, 0.30], [4.06, F1_H - 0.06, 0.36]
       ], 0.024, mats.pipeWasteGreen);
       wc2TankGroup.add(h.createSegmentTube(
-        new THREE.Vector3(4.14, ySlabTop + 0.01, 1.48),
+        new THREE.Vector3(3.96, ySlabTop + 0.01, 1.62),
         new THREE.Vector3(4.05, ySlabTop - 0.07, 0.30),
         0.026, mats.pipeRainTeal
       ));
@@ -324,60 +415,191 @@ window.House3D.modules = window.House3D.modules || {};
         0.026, mats.pipeRainTeal
       ));
 
-      // MÁY BƠM TĂNG ÁP ĐIỆN TỬ MINI 200W ĐẶT THOÁNG TRÊN THỀM PHÍA TRƯỚC BÊN PHẢI TÉC ĐỨNG 1500L (Dễ kiểm tra ngay khi leo thang lên!):
+      // MÁY BƠM TĂNG ÁP ĐIỆN TỬ MINI 200W ĐẶT THOÁNG TRÊN THỀM PHÍA TRƯỚC BÊN PHẢI BỒN NGANG 1500L (Dễ kiểm tra ngay khi leo thang lên!):
       var boosterG = new THREE.Group();
-      boosterG.userData.partName = 'Máy bơm tăng áp điện tử 200W đặt thoáng phía trước Téc đứng 1500L (Cực dễ kiểm tra & bảo dưỡng)';
-      boosterG.position.set(3.98, ySlabTop + 0.12, 1.72);
+      boosterG.userData.partName = 'Máy bơm tăng áp điện tử 200W đặt thoáng phía trước Bồn ngang 1500L (Cực dễ kiểm tra & bảo dưỡng)';
+      boosterG.position.set(3.98, ySlabTop + 0.12, 1.84);
       boosterG.add(h.createBox(0.24, 0.025, 0.22, 0, -0.105, 0, mats.screenDark, false));
       boosterG.add(h.createBox(0.24, 0.18, 0.18, 0, 0, 0, mats.trussSteel, true));
       boosterG.add(h.createCyl(0.085, 0.085, 0.15, 14, -0.04, 0.14, 0, mats.pipeSoilRed));
-      boosterG.add(h.createSegmentTube(new THREE.Vector3(0.08, -0.02, -0.09), new THREE.Vector3(0.08, -0.08, -1.32), 0.009, mats.pipeMainFeedCyan));
+      boosterG.add(h.createSegmentTube(new THREE.Vector3(0.08, -0.02, -0.09), new THREE.Vector3(0.08, -0.08, -1.44), 0.009, mats.pipeMainFeedCyan));
       wc2TankGroup.add(boosterG);
 
       // 4. PHÂN TẦNG CAO ĐỘ ĐƯỜNG ỐNG NGẦM DƯỚI SÀN TẦNG 1 — CAM KẾT 0% CHẠM NHAU GIỮA ỐNG THOÁT XÍ BỆT (ĐỎ) & ỐNG THOÁT NƯỚC XÁM (XANH LÁ):
       //    * TẦNG DƯỚI (y = -0.68 m -> -0.82 m): Tuyến Thoát phân Bồn cầu uPVC Ø110 (Màu Đỏ cam) đi dọc z = 0.90 m & z = 0.85 m
       //    * TẦNG TRÊN (y = -0.48 m -> -0.62 m): Tuyến Thoát nước xám uPVC Ø90 (Màu Xanh lá) đi dọc z = 1.14 m -> Cách xa nhau >18–26 cm cả ngang lẫn đứng!
       // - Tuyến góp thoát xí chính (Tầng dưới y = -0.68 -> -0.78m): HKT2 (6.44, 0.30) -> lơi 45° ra z = 0.90 -> chạy thẳng vào Ngăn chứa Bể phốt (2.98, -0.78, 1.23)
-      addPipeRoute([
-        [6.58, F1_H + 0.06, 0.96], [6.44, F1_H - 0.06, 0.96], [6.44, F1_H - 0.08, 0.30],
-        [6.44, -0.68, 0.30], [5.84, -0.71, 0.90], [3.35, -0.76, 0.90], [2.98, -0.78, 1.23]
+      addPipeRouteT2([
+        [6.58, F1_H + 0.06, 0.84], [6.44, F1_H - 0.06, 0.84], [6.44, F1_H - 0.08, 0.30]
+      ], 0.052, mats.pipeSoilRed);
+      addPipeRouteT1([
+        [6.44, F1_H - 0.08, 0.30], [6.44, -0.68, 0.30], [5.84, -0.71, 0.90], [3.35, -0.76, 0.90], [2.98, -0.78, 1.23]
       ], 0.052, mats.pipeSoilRed);
       // - WC Phòng 1 (T2) -> HKT1 (3.98, 0.30) -> hạ xuống tầng dưới y = -0.70m -> Tê Y 45° vào tuyến xí chính tại (3.45, -0.755, 0.90)
-      addPipeRoute([
-        [3.85, F1_H + 0.06, 0.98], [3.98, F1_H - 0.06, 0.98], [3.98, F1_H - 0.08, 0.30],
-        [3.98, -0.70, 0.30], [3.45, -0.755, 0.90]
+      addPipeRouteT2([
+        [3.85, F1_H + 0.06, 0.98], [3.98, F1_H - 0.06, 0.98], [3.98, F1_H - 0.08, 0.30]
+      ], 0.052, mats.pipeSoilRed);
+      addPipeRouteT1([
+        [3.98, F1_H - 0.08, 0.30], [3.98, -0.70, 0.30], [3.45, -0.755, 0.90]
       ], 0.052, mats.pipeSoilRed);
       // - WC Tầng 1 (0.60, 0.50): Hạ xuống tầng dưới y = -0.68m -> lơi 45° ra hành lang sau z = 0.85 (NẰM HOÀN TOÀN PHÍA SAU phễu sàn z=1.12 -> 0% giao cắt mặt bằng!) -> vào Ngăn chứa Bể phốt (2.28, -0.77, 1.18)
-      addPipeRoute([
+      addPipeRouteT1([
         [0.60, 0.05, 0.50], [0.60, -0.68, 0.50], [0.95, -0.71, 0.85], [1.95, -0.75, 0.85], [2.28, -0.77, 1.18]
       ], 0.052, mats.pipeSoilRed);
       // - Đầu ra sau xử lý từ Ngăn lọc số 3 Bể phốt (3.68, -0.79, 3.34) -> chảy thẳng ra Hố ga ngoài ngõ (3.24, -0.84, 4.95)
-      addPipeRoute([[3.68, -0.79, 3.34], [3.24, -0.82, 3.78], [3.24, -0.85, 4.95]], 0.050, mats.pipeWasteGreen);
+      addPipeRouteT1([[3.68, -0.79, 3.34], [3.24, -0.82, 3.78], [3.24, -0.85, 4.95]], 0.050, mats.pipeWasteGreen);
 
       // 5. TUYẾN THOÁT NƯỚC XÁM uPVC Ø90/Ø60 ĐI Ở TẦNG TRÊN (y = -0.48 m -> -0.64 m, CAO HƠN TUYẾN XÍ ĐỎ TỚI 20 CM — KHÔNG MỘT ĐIỂM NÀO CHẠM NHAU!)
-      addPipeRoute([[4.28, F1_H + 0.48, 1.24], [4.22, F1_H + 0.03, 1.24], [4.22, F1_H + 0.02, 0.48], [4.06, F1_H + 0.02, 0.36]], 0.028, mats.pipeWasteGreen); // Máy giặt lùi sát z=1,35m -> HKT1
-      addPipeRoute([[4.12, F1_H + 0.54, 1.62], [4.12, F1_H + 0.03, 1.62], [4.12, F1_H + 0.02, 0.46], [4.06, F1_H + 0.02, 0.36]], 0.024, mats.pipeWasteGreen); // Lavabo WC P1 -> HKT1
-      addPipeRoute([[6.32, F1_H + 0.54, 1.60], [6.32, F1_H + 0.03, 1.60], [6.32, F1_H + 0.02, 0.46], [6.36, F1_H + 0.02, 0.36]], 0.024, mats.pipeWasteGreen); // Lavabo WC P2 -> HKT2
-      // 1) Thoát Chậu rửa Bếp Phòng 1 T2 (x=0.48, z=3.92)
-      addPipeRoute([
-        [0.48, F1_H + 0.56, 3.92], [0.48, F1_H + 0.04, 3.92], [0.28, F1_H + 0.03, 4.12], [0.28, F1_H + 0.02, 4.32],
-        [0.28, -0.50, 4.32], [0.28, -0.52, 3.85], [1.36, -0.54, 3.85]
+      addPipeRouteT2([[4.28, F1_H + 0.48, 1.34], [4.22, F1_H + 0.03, 1.34], [4.22, F1_H + 0.02, 0.48], [4.06, F1_H + 0.02, 0.36]], 0.028, mats.pipeWasteGreen); // Máy giặt đặt tại z=1,58m -> HKT1
+
+      // Helper dựng ống lồng chờ xuyên sàn BTCT T2 (Sleeve uPVC Ø90), đai ôm Inox + ty ren M8 treo đáy sàn T2 (+3,48 m),
+      // nút thông tắc chữ Y có nắp vặn ren (Cleanout Ø60) & Tê Y 45° gom chung Bếp mini + Lavabo WC từng phòng dưới sàn T2!
+      function addSlabSleeve90(targetG, sx, sz, label) {
+        var sl = h.createCyl(0.044, 0.044, 0.135, 16, sx, F1_H - 0.055, sz, mats.pipeRainTeal);
+        sl.userData.partName = label;
+        targetG.add(sl);
+        var ringBot = h.createCyl(0.052, 0.052, 0.016, 16, sx, F1_H - 0.120, sz, mats.trussSteel);
+        ringBot.userData.partName = label;
+        targetG.add(ringBot);
+      }
+
+      function addUnderSlabHangerM8(targetG, hx, hyPipe, hz, label) {
+        var ySoffit = F1_H - 0.120; // Đáy bản sàn BTCT T2 (+3,480 m)
+        var rodLen = ySoffit - hyPipe;
+        if (rodLen > 0.02) {
+          var rod = h.createCyl(0.0045, 0.0045, rodLen, 8, hx, hyPipe + rodLen * 0.5, hz, mats.hangerRod);
+          rod.userData.partName = label || 'Ty ren M8 & Đai ôm Inox treo ống uPVC Ø60 vào đáy sàn BTCT T2 (+3,48 m)';
+          targetG.add(rod);
+          targetG.add(h.createBox(0.036, 0.010, 0.036, hx, ySoffit - 0.005, hz, mats.trussSteel, false)); // Bát nở neo sàn
+        }
+        var clamp = new THREE.Mesh(new THREE.TorusGeometry(0.031, 0.0055, 8, 16), mats.stainless);
+        clamp.position.set(hx, hyPipe, hz);
+        clamp.userData.partName = label || 'Đai ôm Inox treo ống thoát Bếp mini uPVC Ø60';
+        targetG.add(clamp);
+      }
+
+      function addCleanoutAndTrap(aboveG, underG, tx, tz, trapY, coX, coY, coZ, labelPrefix) {
+        // Xi-phông chữ P ngăn mùi dưới đáy chậu bếp mini (nằm trên sàn T2)
+        var trap = new THREE.Mesh(new THREE.TorusGeometry(0.034, 0.016, 10, 16, Math.PI), mats.stainless);
+        trap.position.set(tx, trapY, tz);
+        trap.rotation.z = Math.PI;
+        trap.userData.partName = labelPrefix + ' — Xi-phông chữ P ngăn mùi dưới chậu rửa bếp mini';
+        aboveG.add(trap);
+        // Nút thông tắc chữ Y có nắp vặn ren (Cleanout Ø60) ngay trên tấm trần thả 600×600 T1 (dưới sàn BTCT T2)
+        var coBody = h.createCyl(0.028, 0.028, 0.095, 14, coX, coY, coZ, mats.pipeWasteGreen);
+        coBody.rotation.z = Math.PI / 2;
+        coBody.userData.partName = labelPrefix + ' — Nút thông tắc ren uPVC Ø60 (Cleanout · Mở nắp vệ sinh mỡ/cặn từ trần thả T1)';
+        underG.add(coBody);
+        var coCap = h.createCyl(0.033, 0.033, 0.020, 14, coX + (coX < tx ? -0.048 : 0.048), coY, coZ, mats.pipeHotOrange);
+        coCap.rotation.z = Math.PI / 2;
+        coCap.userData.partName = coBody.userData.partName;
+        underG.add(coCap);
+      }
+
+      function addWyeTeeMarker(targetG, jx, jy, jz, label) {
+        var wy = new THREE.Mesh(new THREE.SphereGeometry(0.042, 14, 10), mats.pipeRainTeal);
+        wy.position.set(jx, jy, jz);
+        wy.userData.partName = label;
+        targetG.add(wy);
+      }
+
+      // 5a) PHÒNG 1 T2 — THOÁT BẾP MINI uPVC Ø60 (Tách rõ phần trên sàn T2 & phần treo dưới đáy sàn BTCT T2 +3,48 m)
+      var p1KitchenDrainT2G = new THREE.Group();
+      p1KitchenDrainT2G.userData.partName = 'Thoát Bếp mini P1 & Lavabo WC P1 (Đoạn trên mặt sàn T2 qua Bẫy mỡ Inox 15L)';
+      var p1KitchenDrainUnderG = new THREE.Group();
+      p1KitchenDrainUnderG.userData.partName = 'Thoát Bếp mini P1 uPVC Ø60 treo dưới sàn BTCT T2 (i ≥ 2% · Lọt dưới đáy dầm DP-WC1 +3,25 m · Đấu Tê Y 45° chung thoát Lavabo WC P1 về HKT1)';
+      addSlabSleeve90(p1KitchenDrainUnderG, 0.66, 3.92, 'Ống lồng chờ xuyên sàn BTCT T2 (Sleeve uPVC Ø90) — Thoát Bẫy mỡ 15L Bếp mini P1 (x=0,66; z=3,92 · Né DC-A & DC1)');
+      addSlabSleeve90(p1KitchenDrainUnderG, 4.03, 1.62, 'Ống lồng chờ xuyên sàn BTCT T2 (Sleeve uPVC Ø90) — Thoát Lavabo WC P1 (x=4,03; z=1,62 · Né DC2)');
+      addCleanoutAndTrap(p1KitchenDrainT2G, p1KitchenDrainUnderG, 0.48, 3.90, F1_H + 0.48, 0.60, 3.406, 3.92, 'Bếp mini P1');
+      // Nhánh từ rốn chậu qua xi-phông chữ P vào cửa nạp Bẫy mỡ Inox 15L (trên sàn T2)
+      addPipeRouteTo(p1KitchenDrainT2G, [
+        [0.48, F1_H + 0.62, 3.90], [0.48, F1_H + 0.44, 3.90], [0.26, F1_H + 0.44, 3.91],
+        [0.26, F1_H + 0.22, 3.91], [0.28, F1_H + 0.22, 3.91]
+      ], 0.020, mats.pipeWasteGreen);
+      // Nhánh từ cửa xả Bẫy mỡ 15L qua SL1 (0.66; 3.92) — tách tại F1_H - 0.06
+      addPipeRouteTo(p1KitchenDrainT2G, [
+        [0.62, F1_H + 0.19, 3.91], [0.66, F1_H + 0.19, 3.92], [0.66, F1_H - 0.06, 3.92]
       ], 0.026, mats.pipeWasteGreen);
-      // 2) Thoát Chậu rửa Bếp Phòng 2 T2 (x=8.56, z=3.32)
-      addPipeRoute([
-        [8.56, F1_H + 0.56, 3.32], [8.56, F1_H + 0.04, 3.32], [7.92, F1_H + 0.03, 3.96], [7.92, F1_H + 0.02, 4.32],
-        [7.92, -0.50, 4.32], [7.62, -0.53, 4.62], [3.54, -0.61, 4.65], [3.24, -0.64, 4.95]
+      addPipeRouteTo(p1KitchenDrainUnderG, [
+        [0.66, F1_H - 0.06, 3.92], [0.66, 3.396, 3.92],
+        [2.52, 3.355, 3.92], [2.68, 3.215, 3.92], [3.00, 3.208, 3.92],
+        [3.87, 3.190, 3.92], [4.03, 3.185, 3.76], [4.03, 3.150, 1.62]
+      ], 0.026, mats.pipeWasteGreen);
+      // Nhánh hạ Lavabo WC P1 xuyên sàn -> nhập Tê Y 45° với ống thoát Bếp mini P1 dưới sàn T2
+      addPipeRouteTo(p1KitchenDrainT2G, [
+        [4.12, F1_H + 0.55, 1.62], [4.03, F1_H + 0.03, 1.62], [4.03, F1_H - 0.06, 1.62]
+      ], 0.024, mats.pipeWasteGreen);
+      addPipeRouteTo(p1KitchenDrainUnderG, [
+        [4.03, F1_H - 0.06, 1.62], [4.03, 3.150, 1.62]
+      ], 0.024, mats.pipeWasteGreen);
+      addWyeTeeMarker(p1KitchenDrainUnderG, 4.03, 3.150, 1.62, 'Tê Y 45° Ø60 dưới sàn T2 — Điểm nhập chung thoát Bếp mini P1 + Lavabo WC P1 về HKT1');
+      // Đoạn góp chung (Lavabo WC P1 + Bếp mini P1) về trục thoát nước xám HKT1
+      addPipeRouteTo(p1KitchenDrainUnderG, [
+        [4.03, 3.150, 1.62], [4.06, 3.120, 0.36]
       ], 0.028, mats.pipeWasteGreen);
+      // Đai ôm Inox + Ty ren M8 treo ống trực tiếp vào đáy sàn BTCT T2 (tuyệt đối không tỳ lên khung trần thả T1!)
+      [
+        [1.15, 3.385, 3.92], [2.25, 3.361, 3.92], [3.45, 3.199, 3.92],
+        [4.03, 3.175, 3.10], [4.03, 3.163, 2.35], [4.045, 3.135, 0.98]
+      ].forEach(function (hp) { addUnderSlabHangerM8(p1KitchenDrainUnderG, hp[0], hp[1], hp[2]); });
+      mepT2Group.add(p1KitchenDrainT2G);
+      mepUnderSlabT2Group.add(p1KitchenDrainUnderG);
+
+      // 5b) PHÒNG 2 T2 — THOÁT BẾP MINI uPVC Ø60 (Tách rõ phần trên sàn T2 & phần treo dưới đáy sàn BTCT T2 +3,48 m)
+      var p2KitchenDrainT2G = new THREE.Group();
+      p2KitchenDrainT2G.userData.partName = 'Thoát Bếp mini P2 & Lavabo WC P2 (Đoạn trên mặt sàn T2 qua Bẫy mỡ Inox 15L)';
+      var p2KitchenDrainUnderG = new THREE.Group();
+      p2KitchenDrainUnderG.userData.partName = 'Thoát Bếp mini P2 uPVC Ø60 treo dưới sàn BTCT T2 (i ≥ 2% · Lọt dưới đáy dầm DC3 +3,20 m · Đấu Tê Y 45° chung thoát Lavabo WC P2 về HKT2)';
+      addSlabSleeve90(p2KitchenDrainUnderG, 8.62, 3.14, 'Ống lồng chờ xuyên sàn BTCT T2 (Sleeve uPVC Ø90) — Thoát Bẫy mỡ 15L Bếp mini P2 (x=8,62; z=3,14 · Né DC-Vát)');
+      addSlabSleeve90(p2KitchenDrainUnderG, 6.42, 1.36, 'Ống lồng chờ xuyên sàn BTCT T2 (Sleeve uPVC Ø90) — Thoát Lavabo WC P2 (x=6,42; z=1,36 · Né DP-T2A)');
+      addCleanoutAndTrap(p2KitchenDrainT2G, p2KitchenDrainUnderG, 8.48, 3.25, F1_H + 0.48, 8.67, 3.392, 3.19, 'Bếp mini P2');
+      // Nhánh từ rốn chậu qua xi-phông chữ P vào cửa nạp Bẫy mỡ Inox 15L (trên sàn T2)
+      addPipeRouteTo(p2KitchenDrainT2G, [
+        [8.48, F1_H + 0.62, 3.25], [8.48, F1_H + 0.44, 3.25], [8.33, F1_H + 0.44, 3.41],
+        [8.33, F1_H + 0.22, 3.41], [8.35, F1_H + 0.22, 3.40]
+      ], 0.020, mats.pipeWasteGreen);
+      // Nhánh từ cửa xả Bẫy mỡ 15L qua SL3 (8.62; 3.14) — tách tại F1_H - 0.06
+      addPipeRouteTo(p2KitchenDrainT2G, [
+        [8.59, F1_H + 0.19, 3.16], [8.62, F1_H + 0.19, 3.14], [8.62, F1_H - 0.06, 3.14]
+      ], 0.026, mats.pipeWasteGreen);
+      addPipeRouteTo(p2KitchenDrainUnderG, [
+        [8.62, F1_H - 0.06, 3.14], [8.62, 3.382, 3.14],
+        [7.56, 3.350, 2.08], [7.56, 3.332, 1.50], [7.42, 3.325, 1.36],
+        [7.31, 3.166, 1.36], [7.04, 3.161, 1.36], [6.42, 3.150, 1.36]
+      ], 0.026, mats.pipeWasteGreen);
+      // Nhánh hạ Lavabo WC P2 xuyên sàn -> nhập Tê Y 45° với ống thoát Bếp mini P2 dưới sàn T2
+      addPipeRouteTo(p2KitchenDrainT2G, [
+        [6.32, F1_H + 0.55, 1.36], [6.42, F1_H + 0.03, 1.36], [6.42, F1_H - 0.06, 1.36]
+      ], 0.024, mats.pipeWasteGreen);
+      addPipeRouteTo(p2KitchenDrainUnderG, [
+        [6.42, F1_H - 0.06, 1.36], [6.42, 3.150, 1.36]
+      ], 0.024, mats.pipeWasteGreen);
+      addWyeTeeMarker(p2KitchenDrainUnderG, 6.42, 3.150, 1.36, 'Tê Y 45° Ø60 dưới sàn T2 — Điểm nhập chung thoát Bếp mini P2 + Lavabo WC P2 về HKT2');
+      // Đoạn góp chung (Lavabo WC P2 + Bếp mini P2) về trục thoát nước xám HKT2
+      addPipeRouteTo(p2KitchenDrainUnderG, [
+        [6.42, 3.150, 1.36], [6.36, 3.125, 0.36]
+      ], 0.028, mats.pipeWasteGreen);
+      [
+        [8.08, 3.366, 2.60], [7.56, 3.341, 1.79], [6.75, 3.156, 1.36], [6.39, 3.138, 0.86]
+      ].forEach(function (hp) { addUnderSlabHangerM8(p2KitchenDrainUnderG, hp[0], hp[1], hp[2]); });
+      mepT2Group.add(p2KitchenDrainT2G);
+      mepUnderSlabT2Group.add(p2KitchenDrainUnderG);
       // - Tuyến góp nước xám chính (Tầng trên y = -0.48 -> -0.63m, đi dọc z = 1.14m cách xa ống xí đỏ z = 0.90m tới 24 cm ngang + 20 cm đứng!):
       //   Thu trực tiếp từ Ga thoát sàn trong WC Phòng 2 T2 (6.58, F1_H + 0.02, 0.36) đi thẳng xuống HKT2!
-      addPipeRoute([
-        [6.58, F1_H + 0.03, 0.36], [6.58, F1_H - 0.06, 0.36], [6.36, F1_H - 0.08, 0.36], [6.36, -0.48, 0.36],
+      addPipeRouteT2([
+        [6.58, F1_H + 0.03, 0.36], [6.58, F1_H - 0.06, 0.36], [6.36, F1_H - 0.08, 0.36]
+      ], 0.042, mats.pipeWasteGreen);
+      addPipeRouteT1([
+        [6.36, F1_H - 0.08, 0.36], [6.36, -0.48, 0.36],
         [5.58, -0.51, 1.14], [4.38, -0.54, 1.14], [4.11, -0.55, 1.41],
         [4.11, -0.59, 3.35], [3.54, -0.61, 3.92], [3.24, -0.64, 4.95]
       ], 0.042, mats.pipeWasteGreen);
       // - Nhánh nước xám HKT1: Thu trực tiếp từ Ga thoát sàn trong WC Phòng 1 T2 (3.84, F1_H + 0.03, 0.34) + Ống thoát sàn trần Téc (4.05, 0.30) đi xuống tầng trên y = -0.49 -> -0.54m!
-      addPipeRoute([
-        [3.84, F1_H + 0.03, 0.34], [3.84, F1_H - 0.06, 0.34], [4.06, F1_H - 0.08, 0.36], [4.06, -0.49, 0.36], [4.06, -0.51, 0.82], [4.38, -0.54, 1.14]
+      addPipeRouteT2([
+        [3.84, F1_H + 0.03, 0.34], [3.84, F1_H - 0.06, 0.34], [4.06, F1_H - 0.08, 0.36]
+      ], 0.040, mats.pipeWasteGreen);
+      addPipeRouteT1([
+        [4.06, F1_H - 0.08, 0.36], [4.06, -0.49, 0.36], [4.06, -0.51, 0.82], [4.38, -0.54, 1.14]
       ], 0.040, mats.pipeWasteGreen);
       // Hiển thị cổ thu & xi-phông thoát sàn dưới đáy Ga thoát sàn WC P1 & WC P2 ngay trong mechT2Group khi chỉ xem Tầng 2!
       mechT2Group.add(h.createSegmentTube(new THREE.Vector3(3.84, 0.02, 0.34), new THREE.Vector3(3.84, -0.08, 0.34), 0.036, mats.pipeWasteGreen));
@@ -408,7 +630,7 @@ window.House3D.modules = window.House3D.modules || {};
       function buildRainDischargeSpoutAndGrate(rx, rzWall, outDz) {
         var elbowPos = new THREE.Vector3(rx, ySpoutElbow, rzWall);
         var mouthPos = new THREE.Vector3(rx, ySpoutMouth, rzWall + outDz);
-        mepGroup.add(h.createSegmentTube(elbowPos, mouthPos, 0.040, mats.pipeRainTeal));
+        mepT1Group.add(h.createSegmentTube(elbowPos, mouthPos, 0.040, mats.pipeRainTeal));
         var grateG = new THREE.Group();
         grateG.userData.partName = 'Phễu thu nước mưa mặt ngõ có song chắn rác Inox (Miệng ống mưa nhô cao thoáng 14 cm phía trên phễu)';
         grateG.position.set(rx, yGroundAlley + 0.010, rzWall + outDz + 0.03);
@@ -417,58 +639,93 @@ window.House3D.modules = window.House3D.modules || {};
         [-0.045, 0, 0.045].forEach(function (gx) {
           grateG.add(h.createBox(0.014, 0.025, 0.15, gx, 0.003, 0, mats.stainless, false));
         });
-        g.archSiteGroup.add(grateG);
+        g.archT1Group.add(grateG);
         var visDownStub = h.createSegmentTube(new THREE.Vector3(rx, 0.35, rzWall), elbowPos, 0.038, mats.pipeRainTeal);
         var visSpout = h.createSegmentTube(elbowPos, mouthPos, 0.040, mats.pipeRainTeal);
         g.archT1Group.add(visDownStub, visSpout);
       }
 
-      addPipeRoute([[0.24, yGutterOut, 5.24], [0.24, yEaveSoffit, 4.33], [0.24, ySpoutElbow, 4.33]], 0.038, mats.pipeRainTeal);
-      buildRainDischargeSpoutAndGrate(0.24, 4.33, 0.11);
-      addPipeRoute([[0.24, -0.46, 4.50], [0.54, -0.51, 4.65], [2.94, -0.57, 4.68], [3.24, -0.60, 4.95]], 0.040, mats.pipeRainTeal);
-      addPipeRoute([[0.55, F1_H + 0.01, 5.06], [0.55, F1_H - 0.18, 5.06], [0.24, F1_H - 0.22, 4.33]], 0.032, mats.pipeRainTeal);
+      addPipeRouteT2([[0.24, yGutterOut, 5.24], [0.21, yEaveSoffit, 4.33], [0.21, F1_H - 0.22, 4.33]], 0.038, mats.pipeRainTeal);
+      addPipeRouteT1([[0.21, F1_H - 0.22, 4.33], [0.21, ySpoutElbow, 4.33]], 0.038, mats.pipeRainTeal);
+      buildRainDischargeSpoutAndGrate(0.21, 4.33, 0.11);
+      addPipeRouteT1([[0.21, -0.46, 4.50], [0.54, -0.51, 4.65], [2.94, -0.57, 4.68], [3.24, -0.60, 4.95]], 0.040, mats.pipeRainTeal);
+      addPipeRouteT2([[0.55, F1_H + 0.01, 5.06], [0.55, F1_H - 0.18, 5.06], [0.21, F1_H - 0.22, 4.33]], 0.032, mats.pipeRainTeal);
 
-      addPipeRoute([[4.10, yGutterOut, 5.24], [4.10, yEaveSoffit, 4.33], [4.10, ySpoutElbow, 4.33]], 0.040, mats.pipeRainTeal);
-      buildRainDischargeSpoutAndGrate(4.10, 4.33, 0.11);
-      addPipeRoute([[4.10, -0.46, 4.50], [3.80, -0.53, 4.65], [3.44, -0.58, 4.68], [3.24, -0.60, 4.95]], 0.040, mats.pipeRainTeal);
-      addPipeRoute([[4.08, F1_H + 0.01, 5.06], [4.08, F1_H - 0.18, 5.06], [4.10, F1_H - 0.22, 4.33]], 0.032, mats.pipeRainTeal);
+      addPipeRouteT2([[2.76, yGutterOut, 5.24], [2.76, yEaveSoffit, 4.33], [2.76, F1_H - 0.22, 4.33]], 0.040, mats.pipeRainTeal);
+      addPipeRouteT1([[2.76, F1_H - 0.22, 4.33], [2.76, ySpoutElbow, 4.33]], 0.040, mats.pipeRainTeal);
+      buildRainDischargeSpoutAndGrate(2.76, 4.33, 0.11);
+      addPipeRouteT1([[2.76, -0.46, 4.50], [2.98, -0.53, 4.68], [3.24, -0.60, 4.95]], 0.040, mats.pipeRainTeal);
+      addPipeRouteT2([[2.84, F1_H + 0.01, 5.06], [2.84, F1_H - 0.18, 5.06], [2.76, F1_H - 0.22, 4.33]], 0.032, mats.pipeRainTeal);
 
-      addPipeRoute([[8.02, yGutterOut, 5.24], [7.96, yEaveSoffit, 4.33], [7.96, ySpoutElbow, 4.33]], 0.038, mats.pipeRainTeal);
+      addPipeRouteT2([[8.02, yGutterOut, 5.24], [7.96, yEaveSoffit, 4.33], [7.96, F1_H - 0.22, 4.33]], 0.038, mats.pipeRainTeal);
+      addPipeRouteT1([[7.96, F1_H - 0.22, 4.33], [7.96, ySpoutElbow, 4.33]], 0.038, mats.pipeRainTeal);
       buildRainDischargeSpoutAndGrate(7.96, 4.33, 0.11);
-      addPipeRoute([[7.96, -0.46, 4.50], [7.66, -0.50, 4.65], [4.10, -0.53, 4.65]], 0.040, mats.pipeRainTeal);
-      addPipeRoute([[8.16, F1_H + 0.01, 5.06], [8.16, F1_H - 0.18, 5.06], [7.96, F1_H - 0.22, 4.33]], 0.032, mats.pipeRainTeal);
+      addPipeRouteT1([[7.96, -0.46, 4.50], [7.66, -0.50, 4.65], [3.54, -0.56, 4.68], [3.24, -0.60, 4.95]], 0.040, mats.pipeRainTeal);
+      addPipeRouteT2([[8.16, F1_H + 0.01, 5.06], [8.16, F1_H - 0.18, 5.06], [7.96, F1_H - 0.22, 4.33]], 0.032, mats.pipeRainTeal);
 
-      addPipeRoute([[11.88, yGutterOut, 1.76], [11.94, yEaveSoffit, 0.33], [11.94, ySpoutElbow, 0.33]], 0.036, mats.pipeRainTeal);
+      addPipeRouteT2([[11.88, yGutterOut, 1.76], [11.94, yEaveSoffit, 0.33], [11.94, F1_H - 0.22, 0.33]], 0.036, mats.pipeRainTeal);
+      addPipeRouteT1([[11.94, F1_H - 0.22, 0.33], [11.94, ySpoutElbow, 0.33]], 0.036, mats.pipeRainTeal);
       buildRainDischargeSpoutAndGrate(11.94, 0.33, 0.11);
-      addPipeRoute([[11.82, F1_H + 0.01, 1.54], [11.82, F1_H - 0.18, 1.54], [11.94, F1_H - 0.22, 0.33]], 0.032, mats.pipeRainTeal);
+      addPipeRouteT2([[11.82, F1_H + 0.01, 1.54], [11.82, F1_H - 0.18, 1.54], [11.94, F1_H - 0.22, 0.33]], 0.032, mats.pipeRainTeal);
 
       // Đai Inox ôm cố định cả 3 trục ống thoát mưa sát khít mặt tường Tầng 1 & Tầng 2
-      [0.85, 1.85, 2.85, F1_H + 1.10, F1_H + 2.20].forEach(function (cy) {
-        [0.24, 4.10, 7.96].forEach(function (cxClamp) {
-          mepGroup.add(h.createBox(0.10, 0.028, 0.055, cxClamp, cy, 4.325, mats.steel, false));
+      [0.85, 1.85, 2.85].forEach(function (cy) {
+        [0.21, 2.76, 7.96].forEach(function (cxClamp) {
+          var yClamp = (cxClamp === 0.21 && cy === 0.85) ? 0.68 : cy; // Tránh hộp kiểm tra tiếp địa góc 1-A (y=0.845..1.055)
+          mepT1Group.add(h.createBox(0.10, 0.028, 0.055, cxClamp, yClamp, 4.325, mats.steel, false));
+        });
+      });
+      [F1_H + 1.10, F1_H + 2.20].forEach(function (cy) {
+        [0.21, 2.76, 7.96].forEach(function (cxClamp) {
+          mepT2Group.add(h.createBox(0.10, 0.028, 0.055, cxClamp, cy, 4.325, mats.steel, false));
         });
       });
 
       // 6. HỆ THỐNG CẤP NƯỚC SẠCH PPR ĐI NGẦM 100% TRONG LÕI TƯỜNG XÂY (VUÔNG GÓC CHUẨN THI CÔNG, KHÔNG MỘT ĐOẠN NÀO ĐI LỘ CẮT NGANG PHÒNG!)
       //    + BỐ TRÍ 3 ĐỒNG HỒ NƯỚC TẠI VỊ TRÍ HÀNH LANG SÁNG RÕ, NGANG TẦM MẮT 1,00M DỄ ĐỌC CHỈ SỐ & KHÓA VAN NHẤT:
       // 6a) Nguồn cấp nước thủy cục từ ngõ 8m đi ngầm thẳng góc vào van phao Bể nước ngầm 4,55 m³
-      addPipeRoute([[5.88, -0.58, 5.30], [5.88, -0.58, 3.60], [5.88, -0.68, 3.60]], 0.022, mats.pipeMainFeedCyan);
-      // 6b) Ống hút Ø34 có chõ bơm Inox nằm dưới Bể nước ngầm -> Hộp bơm ép sát chân gầm thấp Vế 1 cầu thang (4.76, 0.18, 0.38) -> đẩy thẳng lên đỉnh Téc đứng 1500L
-      mepGroup.add(h.createCyl(0.034, 0.030, 0.08, 12, 5.45, -1.52, 1.55, mats.stainless));
-      addPipeRoute([
-        [5.45, -1.50, 1.55], [5.45, -0.44, 1.55], [4.76, -0.44, 0.38], [4.76, 0.18, 0.38],
-        [4.90, 0.28, 0.38], [4.90, 0.20, 0.19], [4.02, 0.20, 0.19],
-        [4.02, F1_H + 3.92, 0.28], [3.82, F1_H + 3.92, 0.28], [3.82, F1_H + 3.90, 0.62]
+      addPipeRouteT1([[5.88, -0.58, 5.30], [5.88, -0.58, 3.60], [5.88, -0.68, 3.60]], 0.022, mats.pipeMainFeedCyan);
+      // 6b) Ống hút Ø34 có chõ bơm Inox nằm dưới Bể nước ngầm -> Hộp bơm dưới chân Vế 1 cầu thang -> đi ngầm về HKT1 rồi đẩy thẳng lên đỉnh Téc (tách nhánh đầu vào cho 1500L & 1200L)
+      mepT1Group.add(h.createCyl(0.034, 0.030, 0.08, 12, 5.45, -1.52, 1.55, mats.stainless));
+      addPipeRouteT1([
+        [5.45, -1.50, 1.55], [5.45, -0.44, 1.55], [4.60, -0.44, 1.38], [4.60, 0.18, 1.38],
+        [4.60, 0.28, 1.38], [4.60, 0.28, 1.18], [4.60, -0.22, 1.18], [4.02, -0.22, 0.19], [4.02, 0.20, 0.19],
+        [4.02, F1_H - 0.08, 0.233]
+      ], 0.018, mats.pipeMainFeedCyan);
+      addPipeRouteT2([
+        [4.02, F1_H - 0.08, 0.233], [4.02, F1_H + 3.595, 0.28]
+      ], 0.018, mats.pipeMainFeedCyan);
+      addPipeRouteTo(mepTank1500Group, [
+        [4.02, F1_H + 3.595, 0.28], [4.02, F1_H + 3.76, 0.28], [3.56, F1_H + 3.76, 0.28],
+        [3.56, F1_H + 3.76, 0.62], [3.56, F1_H + 3.70, 0.62]
+      ], 0.018, mats.pipeMainFeedCyan);
+      addPipeRouteTo(mepTank1200Group, [
+        [4.02, F1_H + 3.595, 0.28], [3.48, F1_H + 3.595, 0.28],
+        [3.48, F1_H + 3.595, 0.60], [3.48, F1_H + 3.54, 0.60]
       ], 0.018, mats.pipeMainFeedCyan);
 
-      // 6c) Đáy Téc Đứng Sơn Hà 1500L -> Vuông góc qua Bơm Tăng Áp (3.98, 1.72) -> lặn thẳng đứng vào hộp kỹ thuật HKT1
+      // 6c) Đáy chỏm trước Bồn ngang (tách nhánh ra cho 1500L & 1200L) -> Vuông góc qua Bơm Tăng Áp (3.98, 1.84) -> lặn thẳng đứng vào hộp kỹ thuật HKT1
       var yBooster = F1_H + ySlabTop + 0.14;
-      addPipeRoute([
-        [3.64, F1_H + ySlabTop + 0.14, 1.32], [3.64, yBooster, 1.72], [3.98, yBooster, 1.72],
-        [4.12, yBooster, 1.72], [4.12, yBooster, 0.36], [4.12, F1_H + 0.94, 0.36]
+      addPipeRouteTo(mepTank1500Group, [
+        [3.56, F1_H + ySlabTop + 0.24, 1.70], [3.56, yBooster, 1.70], [3.56, yBooster, 1.84],
+        [3.98, yBooster, 1.84]
       ], 0.020, mats.pipeSupplyBlue);
-      // Nhánh nước chung cấp Máy giặt Sảnh chung T2 (sau khi mở rộng sàn tới z=1,04m, máy giặt lùi sát vào z=1,35m nên đường ống rút ngắn thêm 70cm!)
-      addPipeRoute([[4.12, F1_H + 0.94, 0.36], [4.18, F1_H + 0.94, 0.36], [4.18, F1_H + 0.94, 1.22], [4.31, F1_H + 0.94, 1.22]], 0.014, mats.pipeMainFeedCyan);
+      addPipeRouteTo(mepTank1200Group, [
+        [3.48, F1_H + ySlabTop + 0.24, 1.62], [3.48, yBooster, 1.62], [3.48, yBooster, 1.84],
+        [3.98, yBooster, 1.84]
+      ], 0.020, mats.pipeSupplyBlue);
+      addPipeRouteT2([
+        [3.98, yBooster, 1.84], [4.18, yBooster, 1.84], [4.18, yBooster, 0.36],
+        [4.12, yBooster, 0.36], [4.12, F1_H + 0.94, 0.36]
+      ], 0.020, mats.pipeSupplyBlue);
+
+      ctx.refs.tankOptions = ctx.refs.tankOptions || {};
+      ctx.refs.tankOptions.tank1500Group = tank1500Group;
+      ctx.refs.tankOptions.tank1200Group = tank1200Group;
+      ctx.refs.tankOptions.mepTank1500Group = mepTank1500Group;
+      ctx.refs.tankOptions.mepTank1200Group = mepTank1200Group;
+      // Nhánh nước chung cấp Máy giặt Sảnh chung T2 (theo vị trí máy giặt mới z=1,58m)
+      addPipeRouteT2([[4.12, F1_H + 0.94, 0.36], [4.18, F1_H + 0.94, 0.36], [4.18, F1_H + 0.94, 1.44], [4.31, F1_H + 0.94, 1.44]], 0.014, mats.pipeMainFeedCyan);
 
       // 6d) 3 VÒI NƯỚC GẮN TƯỜNG NGOÀI BAN CÔNG TẦNG 2 (2 VÒI MẶT DÀI 8M + 1 VÒI MẶT TIỀN VÁT 4M):
       //     TRÍCH TRỰC TIẾP TỪ ĐƯỜNG NƯỚC TỔNG CHUNG (TRƯỚC ĐỒNG HỒ, KHÔNG QUA CÔNG TƠ CỦA CÁC PHÒNG!) & ĐI ÂM 100% TRONG LÕI TƯỜNG:
@@ -486,33 +743,33 @@ window.House3D.modules = window.House3D.modules || {};
         tg.add(h.createBox(0.018, 0.010, 0.062, 0, 0.036, 0.088, mats.pipeMainFeedCyan, false)); // Tay khóa màu Cyan (ký hiệu Nước Chung!)
         g.archT2Group.add(tg); // Thuộc Kiến trúc T2 để tắt đường ống nước đi vẫn thấy rõ 3 vòi nước ngoài ban công!
       }
-      // - Vòi #1 (Mặt 8m bên trái — khu phơi & bồn cây trái): x = 1,48m; cao 0,52m trên mặt tường đặc z = 4,31m
-      buildBalconyWallTap(1.48, 0.52, 4.31, 0);
-      // - Vòi #2 (Mặt 8m bên phải — giữa cửa BC Sảnh & cửa sổ P2): x = 6,18m; cao 0,52m trên mặt tường đặc z = 4,31m
-      buildBalconyWallTap(6.18, 0.52, 4.31, 0);
-      // - Vòi #3 (Mặt tiền vát 45° — trụ tường đặc giữa cửa gỗ đôi & cửa sổ trái mặt tiền): (9.45, 0.52, 2.85), hướng vuông góc ra ban công mặt tiền!
-      buildBalconyWallTap(9.45, 0.52, 2.85, Math.PI / 4);
+      // - Vòi #1 (Mặt 8m bên trái CS1-P1 — khu phơi & bồn cây trái): x = 0,33m; cao 0,52m trên mặt tường đặc z = 4,31m
+      buildBalconyWallTap(0.33, 0.52, 4.31, 0);
+      // - Vòi #2 (Mặt 8m bên phải — dời sang x = 7,64m trên mảng tường gạch đặc giữa C6 & CB1, né hoàn toàn cửa trượt Sảnh & cột BTCT): cao 0,52m, z = 4,31m
+      buildBalconyWallTap(7.64, 0.52, 4.31, 0);
+      // - Vòi #3 (Mặt tiền vát 45° — chuyển sang sát cạnh bồn tam giác BH3 góc nhọn P2): (11.33, 0.74, 0.97), cao hơn miệng bồn BH3 (0,645 m) để tưới thẳng!
+      buildBalconyWallTap(11.33, 0.74, 0.97, Math.PI / 4);
 
       // Tuyến ống cấp Nước Tổng Chung (màu Cyan - trích trước đồng hồ phòng): HẠ THẲNG ĐỨNG XUỐNG LỚP CÁN NỀN SÀN T2 (y = F1_H + 0.03 m)
-      // ĐỂ ĐI QUA NGƯỠNG CỬA LÙA & NGƯỠNG CỬA BAN CÔNG 100% ÂM NỀN, RỒI MỚI NGÓC THẲNG ĐỨNG 90° LÊN 3 VÒI BAN CÔNG (TUYỆT ĐỐI KHÔNG ĐI CHÉO HAY CẮT QUA Ô CỬA!):
+      // ĐI Ở z = 4,05 m ĐỂ VÒNG MẶT TRONG CỘT C4 & C6 (0% ĐỤC CỘT BTCT), RỒI MỚI NGÓC THẲNG ĐỨNG 90° LÊN 3 VÒI BAN CÔNG!
       var yScreedT2 = F1_H + 0.03;
-      addPipeRoute([
-        [4.18, F1_H + 0.94, 1.22], [4.22, yScreedT2, 1.22], [4.22, yScreedT2, 4.18],
-        [1.48, yScreedT2, 4.18], [1.48, F1_H + 0.52, 4.18], [1.48, F1_H + 0.52, 4.32]
+      addPipeRouteT2([
+        [4.18, F1_H + 0.94, 1.44], [4.05, yScreedT2, 1.44], [4.05, yScreedT2, 4.05],
+        [0.33, yScreedT2, 4.05], [0.33, yScreedT2, 4.18], [0.33, F1_H + 0.52, 4.18], [0.33, F1_H + 0.52, 4.32]
       ], 0.013, mats.pipeMainFeedCyan); // Nhánh âm nền -> ngóc đứng ra Vòi ban công #1 (Mặt 8m trái)
-      addPipeRoute([
-        [4.22, yScreedT2, 4.18], [6.18, yScreedT2, 4.18], [6.18, F1_H + 0.52, 4.18], [6.18, F1_H + 0.52, 4.32]
-      ], 0.013, mats.pipeMainFeedCyan); // Nhánh âm nền -> ngóc đứng ra Vòi ban công #2 (Mặt 8m phải)
-      addPipeRoute([
-        [6.18, yScreedT2, 4.18], [7.88, yScreedT2, 4.18], [9.38, yScreedT2, 2.74],
-        [9.38, F1_H + 0.52, 2.74], [9.46, F1_H + 0.52, 2.86]
-      ], 0.013, mats.pipeMainFeedCyan); // Nhánh âm nền -> ngóc đứng ra Vòi ban công #3 (Mặt tiền vát)
+      addPipeRouteT2([
+        [4.05, yScreedT2, 4.05], [7.64, yScreedT2, 4.05], [7.64, yScreedT2, 4.18], [7.64, F1_H + 0.52, 4.18], [7.64, F1_H + 0.52, 4.32]
+      ], 0.013, mats.pipeMainFeedCyan); // Nhánh âm nền -> ngóc đứng ra Vòi ban công #2 (Mặt 8m phải x=7,64m)
+      addPipeRouteT2([
+        [7.64, yScreedT2, 4.05], [7.88, yScreedT2, 4.05], [11.24, yScreedT2, 0.88],
+        [11.24, F1_H + 0.74, 0.88], [11.34, F1_H + 0.74, 0.98]
+      ], 0.013, mats.pipeMainFeedCyan); // Nhánh âm nền -> ngóc đứng ra Vòi ban công #3 (cạnh bồn tam giác BH3)
 
       // HỘP TỦ KỸ THUẬT CỬA KÍNH CHỨA 2 ĐỒNG HỒ NƯỚC ĐIỆN TỬ T2 (ĐHN-P1 & ĐHN-P2):
-      // ĐẶT NGAY TRÊN ĐẦU MÁY GIẶT MỚI (x=4.245, cao y=1.38m, z=1.36 — SÁT CẠNH TÉC ĐỨNG 1500L, DÀNH TRỌN MẢNG TƯỜNG z=1.78..2.14 BẮT THANG SẮT ÁP TƯỜNG!):
+      // ĐẶT NGAY TRÊN ĐẦU MÁY GIẶT MỚI (x=4.245, cao y=1.38m, z=1.56 — SÁT CẠNH TRỤC TÉC 1500L, DÀNH TRỌN MẢNG TƯỜNG z=1.92..2.28 BẮT THANG SẮT ÁP TƯỜNG!):
       var wmBoxG = new THREE.Group();
-      wmBoxG.userData.partName = 'Hộp tủ kính 2 Đồng hồ nước điện tử Wi-Fi Phòng 1 & Phòng 2 (Đặt sát cạnh Téc đứng 1500L trên Máy giặt z=1,36m · Cánh kính mở 105°)';
-      wmBoxG.position.set(4.245, 1.38, 1.36);
+      wmBoxG.userData.partName = 'Hộp tủ kính 2 Đồng hồ nước điện tử Wi-Fi Phòng 1 & Phòng 2 (Đặt sát trục ống Bồn ngang 1500L trên Máy giặt z=1,56m · Cánh kính mở 105°)';
+      wmBoxG.position.set(4.245, 1.38, 1.56);
       wmBoxG.add(h.createBox(0.012, 0.40, 0.46, -0.042, 0, 0, mats.cabinetWhite, true));
       wmBoxG.add(h.createBox(0.095, 0.014, 0.46, 0, 0.193, 0, mats.pipeMainFeedCyan, true));
       wmBoxG.add(h.createBox(0.095, 0.014, 0.46, 0, -0.193, 0, mats.cabinetWhite, true));
@@ -530,9 +787,9 @@ window.House3D.modules = window.House3D.modules || {};
       buildWaterMeter(wmBoxG, 0.005, 0.08, 0, Math.PI / 2);
       g.archT2Group.add(wmBoxG);
 
-      // Trục cấp nước tổng ngay dưới Bơm tăng áp Téc đứng 1500L thả thẳng vào đầu vào Hộp 2 Đồng hồ nước (z=1.22)
-      addPipeRoute([
-        [4.12, F1_H + 1.80, 1.22], [4.25, F1_H + 1.46, 1.22]
+      // Trục cấp nước tổng ngay dưới Bơm tăng áp Bồn ngang 1500L thả thẳng vào đầu vào Hộp 2 Đồng hồ nước (z=1.42)
+      addPipeRouteT2([
+        [4.12, F1_H + 1.80, 1.42], [4.25, F1_H + 1.46, 1.42]
       ], 0.016, mats.pipeSupplyBlue);
 
       // Hàm dựng VAN KHÓA NƯỚC TỔNG CHUNG CHO TỪNG PHÒNG GẮN TRỰC TIẾP TRÊN TƯỜNG TRONG NHÀ VỆ SINH CÁC PHÒNG (Cao 0,96 m vừa tầm tay, đóng/mở cực dễ cho cả WC + Bếp phòng đó!)
@@ -552,64 +809,65 @@ window.House3D.modules = window.House3D.modules || {};
         targetArchG.add(vg);
       }
 
-      // --- TUYẾN NƯỚC RIÊNG SỐ 1: ĐỒNG HỒ NƯỚC PHÒNG 1 (ĐHN-P1 tại z=1.36) -> XUYÊN TƯỜNG VÀO VAN KHÓA TỔNG TRONG TƯỜNG WC PHÒNG 1 (4.115, y=0.96, z=1.90)! ---
+      // --- TUYẾN NƯỚC RIÊNG SỐ 1: ĐỒNG HỒ NƯỚC PHÒNG 1 (ĐHN-P1 tại z=1.56) -> XUYÊN TƯỜNG VÀO VAN KHÓA TỔNG TRONG TƯỜNG WC PHÒNG 1 (4.115, y=0.96, z=1.90)! ---
       buildRoomWcMasterShutoffValve(g.archT2Group, 4.115, 0.96, 1.90, -Math.PI / 2, 'PHÒNG 1 TẦNG 2');
       var yScreedWcT2 = F1_H + 0.025;
-      addPipeRoute([
-        [4.25, F1_H + 1.30, 1.50], [4.16, F1_H + 1.30, 1.50],
+      addPipeRouteT2([
+        [4.25, F1_H + 1.30, 1.70], [4.16, F1_H + 1.30, 1.70],
         [4.16, F1_H + 0.96, 1.93], [4.11, F1_H + 0.96, 1.93]
       ], 0.015, mats.pipeSupplyBlue);
       // 2) Sau VAN TỔNG PHÒNG 1 (z=1.87): Hạ xuống chia ra toàn bộ thiết bị trong WC P1 VÀ nhánh cấp sang Chậu rửa Bếp Phòng 1:
-      addPipeRoute([
+      addPipeRouteT2([
         [4.11, F1_H + 0.96, 1.87], [4.10, yScreedWcT2, 1.87],
         [4.10, yScreedT2, 4.14], [0.48, yScreedT2, 4.14], [0.48, F1_H + 0.62, 4.14], [0.48, F1_H + 0.62, 3.96]
       ], 0.013, mats.pipeSupplyBlue);
-      addPipeRoute([
+      addPipeRouteT2([
         [4.10, yScreedWcT2, 1.87], [4.10, yScreedWcT2, 0.24],
-        [3.12, yScreedWcT2, 0.24], [3.12, yScreedWcT2, 0.66], [3.12, F1_H + 1.86, 0.66], [3.24, F1_H + 1.86, 0.66]
+        [2.92, yScreedWcT2, 0.24], [2.92, yScreedWcT2, 0.66], [2.92, F1_H + 1.86, 0.66], [3.04, F1_H + 1.86, 0.66]
       ], 0.014, mats.pipeSupplyBlue); // Trục Lạnh âm nền WC P1 -> leo thẳng đứng 90° lên cút Lạnh đáy Bình NL P1
-      addPipeRoute([[4.10, yScreedWcT2, 1.68], [4.10, F1_H + 0.56, 1.68], [3.96, F1_H + 0.56, 1.68], [3.96, F1_H + 0.80, 1.65]], 0.011, mats.pipeSupplyBlue); // Ngóc đứng 90° lên Lavabo WC P1
-      addPipeRoute([[4.10, yScreedWcT2, 0.82], [4.10, F1_H + 0.30, 0.82], [3.98, F1_H + 0.30, 0.82], [3.98, F1_H + 0.42, 0.82]], 0.011, mats.pipeSupplyBlue); // Ngóc đứng 90° lên Bồn cầu WC P1
-      addPipeRoute([[3.58, yScreedWcT2, 0.24], [3.58, yScreedWcT2, 0.16], [3.58, F1_H + 0.48, 0.16], [3.58, F1_H + 0.48, 0.19]], 0.012, mats.pipeSupplyBlue); // Ngóc đứng 90° lên Vòi giặt thấp 0,48m WC P1
-      addPipeRoute([[3.655, yScreedWcT2, 0.24], [3.655, yScreedWcT2, 0.16], [3.655, F1_H + 0.92, 0.16], [3.655, F1_H + 0.92, 0.19]], 0.012, mats.pipeSupplyBlue); // Ngóc đứng 90° lên Chân Lạnh Củ sen WC P1
+      addPipeRouteT2([[4.10, yScreedWcT2, 1.68], [4.10, F1_H + 0.56, 1.68], [3.96, F1_H + 0.56, 1.68], [3.96, F1_H + 0.80, 1.65]], 0.011, mats.pipeSupplyBlue); // Ngóc đứng 90° lên Lavabo WC P1
+      addPipeRouteT2([[4.10, yScreedWcT2, 0.82], [4.10, F1_H + 0.30, 0.82], [3.98, F1_H + 0.30, 0.82], [3.98, F1_H + 0.42, 0.82]], 0.011, mats.pipeSupplyBlue); // Ngóc đứng 90° lên Bồn cầu WC P1
+      addPipeRouteT2([[3.48, yScreedWcT2, 0.24], [3.48, yScreedWcT2, 0.16], [3.48, F1_H + 0.48, 0.16], [3.48, F1_H + 0.48, 0.19]], 0.012, mats.pipeSupplyBlue); // Ngóc đứng 90° lên Vòi giặt thấp 0,48m WC P1
+      addPipeRouteT2([[3.555, yScreedWcT2, 0.24], [3.555, yScreedWcT2, 0.16], [3.555, F1_H + 0.92, 0.16], [3.555, F1_H + 0.92, 0.19]], 0.012, mats.pipeSupplyBlue); // Ngóc đứng 90° lên Chân Lạnh Củ sen WC P1
       // Đường Nước NÓNG PPR chịu nhiệt WC P1: Từ cút Nóng đáy Bình NL P1 hạ thẳng đứng 90° xuống lớp cán nền -> chia vuông góc tới Củ sen & Vòi Lavabo
-      addPipeRoute([
-        [3.24, F1_H + 1.86, 0.78], [3.12, F1_H + 1.86, 0.78], [3.12, yScreedWcT2 + 0.01, 0.78],
-        [3.12, yScreedWcT2 + 0.01, 0.20], [4.06, yScreedWcT2 + 0.01, 0.20],
+      addPipeRouteT2([
+        [3.04, F1_H + 1.86, 0.78], [2.92, F1_H + 1.86, 0.78], [2.92, yScreedWcT2 + 0.01, 0.78],
+        [2.92, yScreedWcT2 + 0.01, 0.20], [4.06, yScreedWcT2 + 0.01, 0.20],
         [4.06, yScreedWcT2 + 0.01, 1.56], [4.06, F1_H + 0.56, 1.56], [3.96, F1_H + 0.56, 1.56], [3.96, F1_H + 0.80, 1.59]
       ], 0.013, mats.pipeHotOrange);
-      addPipeRoute([[3.505, yScreedWcT2 + 0.01, 0.20], [3.505, F1_H + 0.92, 0.16], [3.505, F1_H + 0.92, 0.19]], 0.012, mats.pipeHotOrange); // Ngóc đứng 90° lên Chân Nóng Củ sen WC P1
+      addPipeRouteT2([[3.405, yScreedWcT2 + 0.01, 0.20], [3.405, F1_H + 0.92, 0.16], [3.405, F1_H + 0.92, 0.19]], 0.012, mats.pipeHotOrange); // Ngóc đứng 90° lên Chân Nóng Củ sen WC P1
 
-      // --- TUYẾN NƯỚC RIÊNG SỐ 2: ĐỒNG HỒ NƯỚC PHÒNG 2 (ĐHN-P2 tại z=1.36) -> ĐI ÂM NỀN NGẮN NHẤT SANG VAN KHÓA TỔNG TRONG TƯỜNG WC PHÒNG 2 (6.325, y=0.96, z=1.88)! ---
+      // --- TUYẾN NƯỚC RIÊNG SỐ 2: ĐỒNG HỒ NƯỚC PHÒNG 2 (ĐHN-P2 tại z=1.56) -> ĐI ÂM NỀN SÀN ĐẶC (z=ST_Z1+0.08=2.66) SANG VAN KHÓA TỔNG TRONG TƯỜNG WC PHÒNG 2 (6.325, y=0.96, z=1.88)! ---
+      var zCrossP2 = (C.ST_Z1 || 2.58) + 0.08;
       buildRoomWcMasterShutoffValve(g.archT2Group, 6.325, 0.96, 1.88, Math.PI / 2, 'PHÒNG 2 TẦNG 2');
-      addPipeRoute([
-        [4.25, F1_H + 1.46, 1.50], [4.28, yScreedT2, 1.50], [4.28, yScreedT2, 2.08], [6.30, yScreedT2, 2.08],
+      addPipeRouteT2([
+        [4.25, F1_H + 1.46, 1.70], [4.28, yScreedT2, 1.70], [4.28, yScreedT2, zCrossP2], [6.30, yScreedT2, zCrossP2],
         [6.30, yScreedWcT2, 1.91], [6.30, F1_H + 0.96, 1.91], [6.33, F1_H + 0.96, 1.91]
       ], 0.015, mats.pipeSupplyBlue);
-      addPipeRoute([
+      addPipeRouteT2([
         [6.33, F1_H + 0.96, 1.85], [6.34, yScreedWcT2, 1.85], [6.34, yScreedWcT2, 0.26]
       ], 0.014, mats.pipeSupplyBlue);
-      addPipeRoute([[6.34, yScreedWcT2, 1.66], [6.34, F1_H + 0.56, 1.66], [6.48, F1_H + 0.56, 1.66], [6.48, F1_H + 0.80, 1.63]], 0.011, mats.pipeSupplyBlue); // Ngóc đứng 90° lên Lavabo WC P2
-      addPipeRoute([[6.34, yScreedWcT2, 0.80], [6.34, F1_H + 0.30, 0.80], [6.46, F1_H + 0.30, 0.80], [6.46, F1_H + 0.42, 0.80]], 0.011, mats.pipeSupplyBlue); // Ngóc đứng 90° lên Bồn cầu WC P2
+      addPipeRouteT2([[6.34, yScreedWcT2, 1.42], [6.34, F1_H + 0.56, 1.42], [6.37, F1_H + 0.56, 1.42], [6.37, F1_H + 0.80, 1.39]], 0.011, mats.pipeSupplyBlue); // Ngóc đứng 90° lên Lavabo WC P2
+      addPipeRouteT2([[6.34, yScreedWcT2, 1.00], [6.34, F1_H + 0.25, 1.00], [6.36, F1_H + 0.25, 1.00]], 0.011, mats.pipeSupplyBlue); // Ngóc đứng 90° lên Bồn cầu WC P2
       // Cấp Lạnh sang Bình nóng lạnh WC P2 (đi ngang dưới lớp cán nền vòng trước Cột 3-B tại z=0.26 -> ngóc thẳng đứng 90° trên tường gạch x=7.26 lên đáy Bình NL P2, KHÔNG đục Cột 3-B!)
-      addPipeRoute([
+      addPipeRouteT2([
         [6.34, yScreedWcT2, 0.26], [7.26, yScreedWcT2, 0.26], [7.26, yScreedWcT2, 1.06],
         [7.26, F1_H + 1.98, 1.06], [7.14, F1_H + 1.98, 1.06]
       ], 0.014, mats.pipeSupplyBlue);
-      addPipeRoute([[6.84, yScreedWcT2, 0.26], [6.84, yScreedWcT2, 0.16], [6.84, F1_H + 0.48, 0.16], [6.84, F1_H + 0.48, 0.19]], 0.012, mats.pipeSupplyBlue);   // Ngóc đứng 90° lên Vòi giặt thấp 0,48m WC P2
-      addPipeRoute([[6.915, yScreedWcT2, 0.26], [6.915, yScreedWcT2, 0.16], [6.915, F1_H + 0.92, 0.16], [6.915, F1_H + 0.92, 0.19]], 0.012, mats.pipeSupplyBlue); // Ngóc đứng 90° lên Chân Lạnh Củ sen WC P2
+      addPipeRouteT2([[6.84, yScreedWcT2, 0.26], [6.84, yScreedWcT2, 0.16], [6.84, F1_H + 0.48, 0.16], [6.84, F1_H + 0.48, 0.19]], 0.012, mats.pipeSupplyBlue);   // Ngóc đứng 90° lên Vòi giặt thấp 0,48m WC P2
+      addPipeRouteT2([[6.915, yScreedWcT2, 0.26], [6.915, yScreedWcT2, 0.16], [6.915, F1_H + 0.92, 0.16], [6.915, F1_H + 0.92, 0.19]], 0.012, mats.pipeSupplyBlue); // Ngóc đứng 90° lên Chân Lạnh Củ sen WC P2
       // Nhánh Lạnh sang Chậu rửa Bếp Phòng 2: Chạy ngang dưới lớp cán nền dọc chân tường x=6.34 (qua dưới ngưỡng cửa lùa Phòng 2 100% âm nền!) -> ngóc đứng 90° lên Chậu bếp P2
-      addPipeRoute([
-        [6.34, yScreedWcT2, 1.66], [6.34, yScreedT2, 4.14], [7.90, yScreedT2, 4.14],
+      addPipeRouteT2([
+        [6.34, yScreedWcT2, 1.42], [6.34, yScreedT2, 4.14], [7.90, yScreedT2, 4.14],
         [8.56, yScreedT2, 3.48], [8.56, F1_H + 0.62, 3.48], [8.56, F1_H + 0.62, 3.38]
       ], 0.013, mats.pipeSupplyBlue);
       // Đường Nước NÓNG PPR chịu nhiệt WC P2: Hạ thẳng đứng 90° từ đáy Bình NL P2 xuống lớp cán nền (vòng trước Cột 3-B!) -> ngóc đứng 90° lên Củ sen & Vòi Lavabo WC P2
-      addPipeRoute([
+      addPipeRouteT2([
         [7.14, F1_H + 1.98, 1.18], [7.26, F1_H + 1.98, 1.18], [7.26, yScreedWcT2 + 0.01, 1.18],
         [7.26, yScreedWcT2 + 0.01, 0.22], [6.38, yScreedWcT2 + 0.01, 0.22],
-        [6.38, yScreedWcT2 + 0.01, 1.54], [6.38, F1_H + 0.56, 1.54], [6.48, F1_H + 0.56, 1.54], [6.48, F1_H + 0.80, 1.57]
+        [6.38, yScreedWcT2 + 0.01, 1.30], [6.38, F1_H + 0.56, 1.30], [6.37, F1_H + 0.56, 1.30], [6.37, F1_H + 0.80, 1.33]
       ], 0.013, mats.pipeHotOrange);
-      addPipeRoute([[6.765, yScreedWcT2 + 0.01, 0.22], [6.765, F1_H + 0.92, 0.16], [6.765, F1_H + 0.92, 0.19]], 0.012, mats.pipeHotOrange); // Ngóc đứng 90° lên Chân Nóng Củ sen WC P2
+      addPipeRouteT2([[6.765, yScreedWcT2 + 0.01, 0.22], [6.765, F1_H + 0.92, 0.16], [6.765, F1_H + 0.92, 0.19]], 0.012, mats.pipeHotOrange); // Ngóc đứng 90° lên Chân Nóng Củ sen WC P2
 
       // --- TUYẾN NƯỚC RIÊNG SỐ 3: HỘP TỦ ĐỒNG HỒ NƯỚC TẦNG 1 (ĐHN-T1 tại x=3.66, cao 1,08m — CÓ CÁNH CỬA BẢN LỀ MỞ RỘNG XEM RÕ ĐỒNG HỒ & 2 VAN KHÓA BÊN TRONG!) ---
       var wmBoxT1 = new THREE.Group();
@@ -635,7 +893,8 @@ window.House3D.modules = window.House3D.modules || {};
       g.archT1Group.add(wmBoxT1);
       // VAN KHÓA TỔNG CHUNG TẦNG 1 GẮN TRÊN TƯỜNG TRONG NHÀ VỆ SINH TẦNG 1 (x=1.535, y=0.96m, z=1.18m ngay cạnh cửa WC1 — mở/khóa toàn bộ nước Tầng 1 cực dễ!):
       buildRoomWcMasterShutoffValve(g.archT1Group, 1.535, 0.96, 1.18, -Math.PI / 2, 'TẦNG 1');
-      addPipeRoute([[4.18, F1_H + 1.00, 0.36], [4.02, F1_H + 1.00, 0.08], [4.02, 1.08, 0.08], [3.84, 1.08, 0.08], [3.84, 1.08, 0.19]], 0.016, mats.pipeSupplyBlue);
+      addPipeRouteT2([[4.18, F1_H + 1.00, 0.36], [4.02, F1_H + 1.00, 0.08], [4.02, F1_H - 0.08, 0.08]], 0.016, mats.pipeSupplyBlue);
+      addPipeRouteT1([[4.02, F1_H - 0.08, 0.08], [4.02, 1.08, 0.08], [3.84, 1.08, 0.08], [3.84, 1.08, 0.19]], 0.016, mats.pipeSupplyBlue);
       addPipeRoute([
         [3.48, 1.08, 0.19], [3.48, 0.52, 0.09], [1.59, 0.52, 0.09],
         [1.59, 0.52, 1.15], [1.59, 0.96, 1.15], [1.53, 0.96, 1.15]
@@ -675,8 +934,8 @@ window.House3D.modules = window.House3D.modules || {};
       [-0.055, -0.018, 0.018, 0.055].forEach(function (gx) {
         outWashGrate.add(h.createBox(0.012, 0.025, 0.18, gx, 0.003, 0, mats.stainless, false));
       });
-      g.archSiteGroup.add(outWashGrate);
-      addPipeRoute([[1.82, -0.45, 4.46], [1.82, -0.54, 4.66]], 0.032, mats.pipeWasteGreen);
+      g.archT1Group.add(outWashGrate);
+      addPipeRouteT1([[1.82, -0.45, 4.46], [1.82, -0.54, 4.66]], 0.032, mats.pipeWasteGreen);
 
       // VAN KHÓA BI TAY GẠT ĐỎ BÊN TRONG BẾP (x = 1,85 m, cao y = 0,96 m nổi rõ trên mặt bàn đá sơ chế cạnh phải Cửa sổ bếp):
       var inShutoffValve = new THREE.Group();
@@ -726,9 +985,10 @@ window.House3D.modules = window.House3D.modules || {};
       //    (1) CỬA HÚT GIÓ CÓ NAN CHỚP & 7 CÁNH QUẠT TRONG LÒNG WC (dưới trần bê tông WC)
       //    (2) ỐNG HÚT uPVC Ø110 DẪN TỪ WC LÊN KHOẢNG TRỐNG TRÊN TRẦN GIẢ (y = 2,95 m > trần giả 2,82 m)
       //    (3) BẦU QUẠT HÚT ĐỒNG TRỤC TĂNG ÁP (Ø210 mm, CÓ GIÁ TREO TY REN, ĐAI XIẾT INOX & HỘP ĐIỆN) TREO TRÊN TRẦN GIẢ ĐẨY THẲNG RA CHỤP CHỚP NGOÀI TƯỜNG!
-      function buildWcIntakeGrilleWithBlades(fanParent, x, y, z, rotX, rotY) {
+      function buildWcIntakeGrilleWithBlades(fanParent, x, y, z, rotX, rotY, fanCode, fanLabel) {
         var fg = new THREE.Group();
-        fg.userData.partName = 'Cửa hút mùi nhà vệ sinh (220×220 mm) có lưới chớp & cánh quạt hút (Nhóm 🌬️ Thông gió & Điều hòa)';
+        fg.userData.partName = fanLabel || 'Cửa hút mùi nhà vệ sinh (220×220 mm) có lưới chớp & cánh quạt hút (Nhóm 🌬️ Thông gió & Điều hòa)';
+        if (fanCode) fg.userData.fanCode = fanCode;
         fg.position.set(x, y, z);
         if (rotY) fg.rotation.y = rotY;
         if (rotX) fg.rotation.x = rotX;
@@ -744,26 +1004,30 @@ window.House3D.modules = window.House3D.modules || {};
         throat.rotation.x = Math.PI / 2;
         fg.add(throat);
 
-        // 7 Cánh quạt tuabin nghiêng 3D + Bầu trục tâm quạt nhìn thấy rõ bên trong họng hút!
+        // 7 Cánh quạt tuabin nghiêng 3D + Bầu trục tâm quạt gom vào rotorGroup để quay thực tế khi bật công tắc!
+        var rotorGroup = new THREE.Group();
+        rotorGroup.position.set(0, 0, 0.018);
         for (var bi = 0; bi < 7; bi++) {
           var ang = (bi / 7) * Math.PI * 2;
           var bWrap = new THREE.Group();
-          bWrap.position.set(0, 0, 0.018);
           bWrap.rotation.z = ang;
           var blade = h.createBox(0.048, 0.018, 0.005, 0.040, 0, 0, mats.exhaustCyan, false);
           blade.rotation.x = 0.48;
           bWrap.add(blade);
-          fg.add(bWrap);
+          rotorGroup.add(bWrap);
         }
-        var centerHub = h.createCyl(0.020, 0.018, 0.024, 14, 0, 0, 0.019, mats.stainless);
+        var centerHub = h.createCyl(0.020, 0.018, 0.024, 14, 0, 0, 0.001, mats.stainless);
         centerHub.rotation.x = Math.PI / 2;
-        fg.add(centerHub);
+        rotorGroup.add(centerHub);
+        fg.add(rotorGroup);
+        fg.userData.rotorGroup = rotorGroup;
 
         // 4 Thanh nan bảo vệ mảnh ngang trước mặt cửa hút
         [-0.048, -0.016, 0.016, 0.048].forEach(function (gy) {
           fg.add(h.createBox(0.155, 0.005, 0.006, 0, gy, 0.023, mats.ceramic, false));
         });
         fanParent.add(fg);
+        return fg;
       }
 
       // Hàm dựng BẦU QUẠT HÚT ĐỒNG TRỤC TĂNG ÁP NỐI ỐNG Ø110 (Inline Centrifugal Duct Fan: Thân bầu Ø210, 2 côn thu, 2 đai cổ dê Inox, hộp tụ điện & ty treo lên xà gồ)
@@ -811,13 +1075,17 @@ window.House3D.modules = window.House3D.modules || {};
         fanParent.add(bg);
       }
 
-      addPipeRoute([
+      addPipeRouteT1([
         [3.10, -0.48, 2.10], [3.10, -0.46, 4.08], [3.10, 2.75, 4.08], [3.10, 2.75, 4.38]
       ], 0.026, mats.elecPowerPurple);
-      mepGroup.add(h.createCyl(0.045, 0.055, 0.08, 12, 3.10, 2.73, 4.40, mats.stainless));
+      mepT1Group.add(h.createCyl(0.045, 0.055, 0.08, 12, 3.10, 2.73, 4.40, mats.stainless));
 
       // - Hệ hút mùi #1 (WC Tầng 1 góc Trục 1–B tại x = 0.38m — Hiển thị đồng bộ 100% Quạt + Ống uPVC Ø110 + Đai Inox bắt tường + Chụp thông gió Inox ngoài mặt tường trong exhaustT1Group!):
-      buildWcIntakeGrilleWithBlades(exhaustT1Group, 0.38, 2.50, 1.30, 0, Math.PI);
+      ctx.refs.exhaustFans = ctx.refs.exhaustFans || {};
+      ctx.refs.exhaustFans['QH-WC1'] = buildWcIntakeGrilleWithBlades(
+        exhaustT1Group, 0.38, 2.50, 1.30, 0, Math.PI,
+        'QH-WC1', 'QH-WC1: Quạt hút mùi đồng trục Ø110 WC T1 (CT-T1-03 Hạt 2 · Lộ T1-06)'
+      );
       buildInlineDuctBlower(exhaustT1Group, 0.38, 2.50, 1.72, 0, false);
       addExhaustPipePath(exhaustT1Group, [[0.38, 2.50, 1.30], [0.38, 2.50, 1.54], [0.38, 2.50, 1.90], [0.38, 2.48, 4.32]]);
       [1.72, 2.45, 3.20, 3.92].forEach(function (czClamp) {
@@ -832,7 +1100,10 @@ window.House3D.modules = window.House3D.modules || {};
       addExhaustPipePath(exhaustT1Group, [[2.46, 2.42, 3.88], [2.46, 2.42, 4.32]]);
 
       // - Hệ hút mùi #2 (WC Phòng 1 T2 — x = 3,90 m, xếp đồng bộ cả hộp bọc ống đứng vào exhaustT2Group thuộc nhóm Thông gió & Điều hòa!):
-      buildWcIntakeGrilleWithBlades(exhaustT2Group, 3.90, 2.08, 2.00, 0, Math.PI);
+      ctx.refs.exhaustFans['QH-P1'] = buildWcIntakeGrilleWithBlades(
+        exhaustT2Group, 3.90, 2.08, 2.00, 0, Math.PI,
+        'QH-P1', 'QH-P1: Quạt hút mùi đồng trục Ø110 WC Phòng 1 (CT-P1-02 Hạt 2 · Lộ P1-04)'
+      );
       exhaustT2Group.add(h.createBox(0.16, 0.84, 0.16, 3.90, 2.40, 2.15, mats.wallInner, true));
       buildInlineDuctBlower(exhaustT2Group, 3.90, 2.95, 2.68, 0, true);
       addExhaustPipePath(exhaustT2Group, [
@@ -841,7 +1112,10 @@ window.House3D.modules = window.House3D.modules || {};
       ]);
 
       // - Hệ hút mùi #3 (WC Phòng 2 T2 — chạy THẲNG TẮP 1 ĐƯỜNG tại x = 6,52 m trên trần giả, đẩy xuyên tường ra chụp chớp Inox ngoài mặt ngõ 8m!):
-      buildWcIntakeGrilleWithBlades(exhaustT2Group, 6.52, C.WC2_H - 0.01, 1.72, Math.PI / 2, 0);
+      ctx.refs.exhaustFans['QH-P2'] = buildWcIntakeGrilleWithBlades(
+        exhaustT2Group, 6.52, C.WC2_H - 0.01, 1.72, Math.PI / 2, 0,
+        'QH-P2', 'QH-P2: Quạt hút mùi đồng trục Ø110 WC Phòng 2 (CT-P2-02 Hạt 2 · Lộ P2-04)'
+      );
       buildInlineDuctBlower(exhaustT2Group, 6.52, 2.95, 2.68, 0, true);
       addExhaustPipePath(exhaustT2Group, [
         [6.52, C.WC2_H + 0.04, 1.72], [6.52, 2.95, 1.72],
@@ -853,10 +1127,10 @@ window.House3D.modules = window.House3D.modules || {};
       addSlopeArrows(slopesT1Group, 0.38, 1.12, [[1.36, 0.76], [1.14, 0.50], [1.28, 1.16]], 0.02);
 
       mechT2Group.add(h.createBox(0.11, 0.012, 0.11, 3.84, 0.026, 0.34, mats.stainless, false));
-      addSlopeArrows(slopesT2Group, 3.84, 0.34, [[3.22, 1.66], [3.32, 0.96], [3.26, 0.36]], 0.024);
+      addSlopeArrows(slopesT2Group, 3.84, 0.34, [[3.02, 1.66], [3.12, 0.96], [3.06, 0.36]], 0.024);
 
       mechT2Group.add(h.createBox(0.11, 0.012, 0.11, 6.58, 0.026, 0.36, mats.stainless, false));
-      addSlopeArrows(slopesT2Group, 6.58, 0.36, [[7.15, 1.66], [7.12, 0.96], [7.05, 0.40]], 0.024);
+      addSlopeArrows(slopesT2Group, 6.58, 0.36, [[7.15, 1.56], [7.12, 0.88], [7.05, 0.40]], 0.024);
     }
   };
 })(window.House3D);

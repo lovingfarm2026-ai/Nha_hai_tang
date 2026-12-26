@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/styles.css?v=d95dfd6b" />
 </head>
 <body>
 
@@ -46,10 +46,16 @@
       <button id="quick-arch" type="button" class="btn-active shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-slate-50 hover:bg-slate-100 text-slate-800 border border-slate-300 transition whitespace-nowrap">
         🧱 Kiến trúc
       </button>
+      <button id="quick-ceiling-t1" type="button" title="Bật / Tắt Trần thả thạch cao kiểu tấm 600×600 Tầng 1 cao +3,00 m" class="shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-300 transition whitespace-nowrap">
+        🏁 Trần giả T1 (3m)
+      </button>
+      <button id="quick-beams-t2" type="button" title="Tách riêng &amp; Bật / Tắt Hệ Dầm Đỡ Sàn Tầng 2 (+3,16→+3,60 m) để soi khe hở với Trần giả Tầng 1 (+3,00 m) &amp; Đường ống" class="shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-amber-50 hover:bg-amber-100 text-amber-950 border border-amber-400 transition whitespace-nowrap">
+        🟧 Dầm sàn T2
+      </button>
       <button id="quick-ceiling" type="button" title="Bật / Tắt Trần giả thạch cao 600×600 Tầng 2" class="shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-300 transition whitespace-nowrap">
         🏁 Trần giả T2
       </button>
-      <button id="quick-ceilgrid" type="button" title="1 chạm ẩn riêng các tấm thạch cao 600×600, chỉ giữ lại Hệ khung xương chữ T, ty treo M6 &amp; thanh giằng trần" class="shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-950 border border-indigo-300 transition whitespace-nowrap">
+      <button id="quick-ceilgrid" type="button" title="1 chạm ẩn riêng các tấm thạch cao 600×600 (T1 hoặc T2), chỉ giữ lại Hệ khung xương chữ T, ty treo M6 &amp; thanh giằng trần" class="shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-950 border border-indigo-300 transition whitespace-nowrap">
         ⬜ Chỉ Xương trần
       </button>
       <button id="quick-roof" type="button" title="Bật / Tắt toàn bộ Mái tôn &amp; Máng xối" class="shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-300 transition whitespace-nowrap">
@@ -58,17 +64,31 @@
       <button id="quick-roofframe" type="button" title="Ẩn tấm lợp mái tôn, CHỈ HIỆN Hệ khung sắt vì kèo, xà gồ, giằng bão &amp; móc neo dây an toàn để kiểm tra!" class="shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-950 border border-indigo-300 transition whitespace-nowrap">
         🔩 Chỉ Khung sắt mái
       </button>
-      <button id="quick-tank1500" type="button" title="1 chạm mở &amp; phóng tới Téc nước Inox 1500L, Phao điện, Bơm tăng áp &amp; Gờ chống tràn 4 phía trên Tầng 2" class="shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-cyan-50 hover:bg-cyan-100 text-cyan-950 border border-cyan-400 transition whitespace-nowrap">
-        🛢️ Mở Téc 1500L
+      <button id="quick-tank1500" type="button" title="1 chạm mở &amp; phóng tới Téc nước Inox (1500L / 1200L), Phao điện, Bơm tăng áp &amp; Gờ chống tràn 4 phía trên Tầng 2" class="shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-cyan-50 hover:bg-cyan-100 text-cyan-950 border border-cyan-400 transition whitespace-nowrap">
+        🛢️ Mở Téc nước
       </button>
+      <div class="inline-flex items-center gap-0.5 bg-cyan-50/80 p-0.5 rounded-xl border border-cyan-300 shrink-0" title="So sánh trực tiếp 2 phương án Bồn nước Tân Á trên nóc WC Phòng 1 Tầng 2">
+        <button data-tank-opt="1500" type="button" class="tank-opt-btn btn-active px-2 py-1 rounded-lg text-[10.5px] font-bold bg-white hover:bg-cyan-100 text-slate-800 border border-slate-200 transition whitespace-nowrap">
+          🛢️ 1500L
+        </button>
+        <button data-tank-opt="1200" type="button" class="tank-opt-btn px-2 py-1 rounded-lg text-[10.5px] font-bold bg-white hover:bg-cyan-100 text-slate-800 border border-slate-200 transition whitespace-nowrap">
+          🛢️ 1200L
+        </button>
+      </div>
       <button id="quick-mep" type="button" title="Hiện Bể nước ngầm, Bể phốt 3 ngăn, 3 Công tơ nước &amp; Đường ống Cấp – Thoát nước" class="shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-300 transition whitespace-nowrap">
         🚰 Phần Cơ &amp; Bể
       </button>
-      <button id="quick-hvac" type="button" title="Bật / Tắt Nhóm Thông gió &amp; Điều hòa: Toàn bộ Ống hút mùi 3 Nhà vệ sinh (Ø110), Quạt hút đồng trục, Ống hút mùi Bếp &amp; 2 Bộ Điều hòa Không khí" class="btn-active shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-cyan-50 hover:bg-cyan-100 text-cyan-950 border border-cyan-400 transition whitespace-nowrap">
+      <button id="quick-hvac" type="button" title="Bật / Tắt Nhóm Thông gió &amp; Điều hòa: Toàn bộ Ống hút mùi 3 Nhà vệ sinh (Ø110), Quạt hút đồng trục, Ống hút mùi Bếp &amp; 03 Bộ Điều hòa Không khí (PK 18.000 BTU + P1 &amp; P2 9.000 BTU)" class="btn-active shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-cyan-50 hover:bg-cyan-100 text-cyan-950 border border-cyan-400 transition whitespace-nowrap">
         🌬️ Thông gió &amp; ĐH
       </button>
       <button id="quick-elec" type="button" class="btn-active shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-yellow-50 hover:bg-yellow-100 text-yellow-900 border border-yellow-300 transition whitespace-nowrap">
         ⚡ Phần Điện
+      </button>
+      <button id="quick-night-mode" type="button" title="Bật / Tắt Chế độ Buổi tối để nhấn trực tiếp vào từng công tắc và xem nó bật những đèn nào" class="shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold bg-slate-900 hover:bg-indigo-950 text-amber-300 border border-indigo-500/70 shadow-sm transition whitespace-nowrap">
+        🌙 Buổi tối: Thử công tắc
+      </button>
+      <button id="quick-elec-routes" type="button" title="Bật / Tắt độc lập toàn bộ Đường dây dẫn điện âm tường T1 &amp; T2 (Tách riêng hoàn toàn khỏi Phần Điện!)" class="shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-amber-50 hover:bg-amber-100 text-amber-950 border border-amber-400 transition whitespace-nowrap">
+        🔌 Dây điện
       </button>
       <button id="quick-cctv" type="button" title="Bật / Tắt Hệ thống 6 Camera An ninh (CAM-01 PTZ 360° cửa cuốn + Khe thẻ nhớ MicroSD + Đầu ghi NVR PoE Góc B–4)" class="btn-active shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-950 border border-rose-400 transition whitespace-nowrap">
         📹 Camera (6 · 360°)
@@ -82,9 +102,31 @@
       <button id="quick-pvc-curtain" type="button" title="Kéo ra / Thu gọn Rèm nhựa PVC trong suốt ngăn lạnh điều hòa &amp; ngăn mùi nấu ăn giữa Khu Bếp và Phòng khách (Xây trán kín sát trần 3,60m!)" class="btn-active shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-cyan-50 hover:bg-cyan-100 text-cyan-950 border border-cyan-400 transition whitespace-nowrap">
         🧊 Rèm PVC ngăn Bếp
       </button>
-      <button id="quick-shutter" type="button" title="Hạ kín / Kéo mở Cửa cuốn tự động mặt tiền 3,60 m" class="shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold bg-slate-800 hover:bg-slate-900 text-white border border-slate-700 shadow-sm transition whitespace-nowrap">
-        ⬇️ Hạ Cửa cuốn (24%)
-      </button>
+      <div class="inline-flex items-center gap-0.5 bg-sky-50/90 p-0.5 rounded-xl border border-sky-300 shrink-0" role="group" aria-label="Điều khiển đóng mở các loại cửa">
+        <button id="quick-doors-all" type="button" aria-pressed="true" title="Đóng / Mở đồng bộ tất cả cửa ra vào nhà vệ sinh, cửa chính &amp; cửa sổ (T1 &amp; T2)" class="btn-active px-2 py-1 rounded-lg text-[11px] font-extrabold bg-white hover:bg-sky-100 text-sky-950 border border-sky-200 transition whitespace-nowrap">
+          🚪 Tất cả cửa: Mở
+        </button>
+        <button id="quick-doors-wc" type="button" aria-pressed="true" title="Đóng / Mở tất cả 3 cửa ra vào Nhà vệ sinh (WC T1, WC Phòng 1 &amp; WC Phòng 2)" class="btn-active px-2 py-1 rounded-lg text-[11px] font-bold bg-white hover:bg-cyan-100 text-cyan-950 border border-cyan-200 transition whitespace-nowrap">
+          🚽 Cửa WC: Mở
+        </button>
+        <button id="quick-doors-main" type="button" aria-pressed="true" title="Đóng / Mở tất cả cửa chính &amp; cửa đi ra vào (Cửa chính kính trượt 2 cánh T1, cửa ngách, cửa phòng P1/P2, cửa ban công &amp; cửa gỗ đôi T2)" class="btn-active px-2 py-1 rounded-lg text-[11px] font-bold bg-white hover:bg-amber-100 text-amber-950 border border-amber-200 transition whitespace-nowrap">
+          🚪 Cửa chính: Mở
+        </button>
+        <button id="quick-windows" type="button" aria-pressed="true" title="Đóng / Mở tất cả cửa sổ Tầng 1 &amp; Tầng 2 (Cửa sổ bếp, phòng khách T1, phòng 1 &amp; phòng 2 T2)" class="btn-active px-2 py-1 rounded-lg text-[11px] font-bold bg-white hover:bg-emerald-100 text-emerald-950 border border-emerald-200 transition whitespace-nowrap">
+          🪟 Cửa sổ: Mở
+        </button>
+      </div>
+      <div class="inline-flex items-center gap-0.5 bg-slate-800/95 p-0.5 rounded-xl border border-slate-700 shrink-0 shadow-sm" role="group" aria-label="Điều khiển cửa cuốn và xem cửa kính T1">
+        <button id="quick-shutter-up" type="button" title="Kéo cửa cuốn tự động lên hết cỡ (0%) để xem trọn bộ cửa kính bên trong" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-700 hover:bg-emerald-600 text-white border border-slate-600 transition whitespace-nowrap">
+          ⬆️ Kéo hết (0%)
+        </button>
+        <button id="quick-shutter" type="button" title="Hạ kín / Kéo mở hết cỡ Cửa cuốn tự động mặt tiền 3,60 m" class="px-2 py-1 rounded-lg text-[11px] font-extrabold bg-slate-900 hover:bg-slate-700 text-white border border-slate-700 transition whitespace-nowrap">
+          ⬇️ Hạ Cửa cuốn (24%)
+        </button>
+        <button id="quick-glass-door-view" type="button" title="Tự kéo cửa cuốn lên hết cỡ (0%) và đưa camera ra chính diện soi chi tiết Cửa kính cường lực T1: 2 vách cố định 900 + 2 cánh trượt 900 + trán trên 450 (bấm lần nữa để Đóng/Mở 2 cánh trượt)" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-sky-600 hover:bg-sky-500 text-white border border-sky-400 transition whitespace-nowrap">
+          🪟 Xem Cửa kính T1
+        </button>
+      </div>
       <button id="quick-sanitary" type="button" class="btn-active shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-cyan-50 hover:bg-cyan-100 text-cyan-900 border border-cyan-300 transition whitespace-nowrap">
         🚿 TB Vệ sinh
       </button>
@@ -105,11 +147,17 @@
       <button id="quick-bamboo" type="button" title="Bật / Tắt Mành tre che mưa khu phơi quần áo ngoài Ban công Tầng 2 (Mặc định tắt cho thoáng ban công)" class="shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 transition whitespace-nowrap">
         🎋 Mành phơi
       </button>
+      <button id="quick-floor-xray" type="button" title="Xuyên thấu riêng toàn bộ Sàn T1, Sàn T2, Sàn WC &amp; Trần thả (giữ nguyên tường đặc) và tự bật Đường ống để soi rõ ống thoát Bếp mini dưới sàn T2 &amp; ống ngầm dưới sàn T1!" class="shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold bg-sky-50 hover:bg-sky-100 text-sky-950 border border-sky-400 transition whitespace-nowrap">
+        🔍 Xuyên thấu sàn
+      </button>
       <button id="quick-xray" type="button" class="shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-violet-50 hover:bg-violet-100 text-violet-900 border border-violet-300 transition whitespace-nowrap">
         👻 Xuyên thấu
       </button>
-      <button id="quick-dims" type="button" class="btn-active shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 transition whitespace-nowrap">
-        📏 Ẩn KT
+      <button id="quick-dims" type="button" class="shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 transition whitespace-nowrap">
+        📏 Hiện KT
+      </button>
+      <button id="quick-measure" type="button" title="Bật / Tắt Thước đo kích thước 3D (Chọn 2 điểm bất kỳ trên mô hình để đo chính xác)" class="shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold bg-teal-50 hover:bg-teal-100 text-teal-950 border border-teal-400 transition whitespace-nowrap">
+        📐 Đo kích thước 3D
       </button>
       <button id="quick-progress" type="button" title="Nhấp chuột phải vào bất kỳ chi tiết 3D nào (Téc nước, Chậu rửa, Tường, Cửa, Dầm...) để đánh dấu Đã thi công xong! Nhấp vào nút này để hiện lại chi tiết đang ẩn tạm." class="shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-emerald-100 hover:bg-emerald-200 text-emerald-950 border border-emerald-400 transition whitespace-nowrap">
         ✅ Chuột phải: Đánh dấu thi công
@@ -117,14 +165,32 @@
       <button id="quick-webpublish" type="button" title="Chế độ Xuất Trang Web Google trực tuyến gộp tất cả mô hình (3D + Bản vẽ 2D + Dự toán) — Chỉ cho người xem tương tác trực tuyến trên trình duyệt, khóa tải file gốc!" class="shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold bg-blue-700 hover:bg-blue-800 text-white shadow-sm transition whitespace-nowrap">
         🌐 Xuất Trang Web (Chỉ xem)
       </button>
-      <a href="Nha_2_Tang_3D_Chia_Se.html" download="Nha_2_Tang_3D_Chia_Se.html" title="Tải ngay 1 File HTML 3D Tổng hợp duy nhất (dành riêng cho chủ nhà lưu trữ dự phòng)" class="only-owner-download shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold bg-teal-700 hover:bg-teal-800 text-white shadow-sm transition whitespace-nowrap">
-        📦 Tải 1 File 3D HTML
+      <button id="btn-open-2d-hub" type="button" title="Mở Trung tâm Tất cả Ứng dụng Xem &amp; Xuất 2D (7 Ứng dụng 2D Vector · Chọn tờ in/gộp PDF · Xuất nhanh 23 file PDF A4 — Hoạt động 100% trong File HTML chia sẻ!)" class="shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm transition whitespace-nowrap">
+        🗂️ Kho Ứng dụng &amp; Xuất 2D
+      </button>
+      <a href="Nha_2_Tang_3D_Chia_Se.html" download="Nha_2_Tang_3D_Chia_Se.html" title="Tải ngay 1 File HTML Chia Sẻ Độc Lập duy nhất (Tích hợp sẵn Mô hình 3D + Toàn bộ 7 Ứng dụng Xem/Xuất 2D + 23 File PDF A4 — chạy Offline 100%!)" class="only-owner-download shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold bg-teal-700 hover:bg-teal-800 text-white shadow-sm transition whitespace-nowrap">
+        📦 Tải File Chia Sẻ HTML (3D + Full 2D)
       </a>
       <a href="Ban_Ve_Thi_Cong_2D_Tang_1.pdf" download="Ban_Ve_Thi_Cong_2D_Tang_1.pdf" title="Tải ngay File PDF 4 Bản vẽ Thi công 2D Tầng 1 chuẩn khung A4 sắc nét (Có Ngày xuất)" class="only-owner-download shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold bg-red-600 hover:bg-red-700 text-white shadow-sm transition whitespace-nowrap">
         📄 Xuất PDF T1 (A4)
       </a>
-      <a href="Ban_Ve_Thi_Cong_2D_Tang_1.html" target="_blank" title="Mở &amp; In Hồ sơ Bản vẽ Kỹ thuật Thi công 2D Tầng 1 (In A3/A4/PDF)" class="shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition whitespace-nowrap">
-        📐 Xem Bản vẽ 2D
+      <a href="Ban_Ve_Thi_Cong_2D_Tang_2.pdf" download="Ban_Ve_Thi_Cong_2D_Tang_2.pdf" title="Tải ngay File PDF 4 Bản vẽ Thi công 2D Tầng 2 chuẩn khung A4 sắc nét (Có Ngày xuất)" class="only-owner-download shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition whitespace-nowrap">
+        📄 Xuất PDF T2 (A4)
+      </a>
+      <a href="Ban_Ve_2D_Chi_Tiet_Ket_Cau_Tang_2.html" target="_blank" title="Mở Bộ 4 Bản vẽ 2D Chi tiết Kết cấu &amp; Đan sắt Tầng 2 theo TCVN 5574:2018 (KC2-01..KC2-04)" class="shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold bg-amber-600 hover:bg-amber-700 text-white shadow-sm transition whitespace-nowrap">
+        🏗️ Kết cấu T2 (4 tờ)
+      </a>
+      <a href="So_Do_Nguyen_Ly_Dien_Toan_Nha.pdf" download="So_Do_Nguyen_Ly_Dien_Toan_Nha.pdf" title="Tải File PDF Sơ đồ Nguyên lý Hệ thống Điện (MSB-T1, CT Tổng EVN + 3 CT phòng) &amp; Chống sét Toàn nhà (A4 ngang)" class="only-owner-download shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold bg-yellow-600 hover:bg-yellow-700 text-white shadow-sm transition whitespace-nowrap">
+        ⚡ PDF SĐ Điện
+      </a>
+      <a href="Ban_Ve_Chi_Tiet_Tu_Dien_Va_Bang_Thiet_Bi.html" target="_blank" title="Mở Bản vẽ Chi tiết 03 Tủ điện (MSB-T1 khoang C6–CB1, DB-P1, DB-P2), Sạc xe điện &amp; Bảng đánh số Công tắc – Đèn – Ổ cắm" class="shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold bg-teal-600 hover:bg-teal-700 text-white shadow-sm transition whitespace-nowrap">
+        🔌 Tủ điện &amp; Bảng mã
+      </a>
+      <a href="Ban_Ve_Thi_Cong_2D_Tang_1.html" target="_blank" title="Mở Trình xem Bản vẽ Kỹ thuật 2D Chung (Tầng 1 + Tầng 2 + Sơ đồ Nguyên lý Điện · Zoom Vector 800% &amp; In A4)" class="shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition whitespace-nowrap">
+        📐 Xem 2D Chung
+      </a>
+      <a href="Ban_Ve_Thi_Cong_2D_Tang_1.html?print=1" target="_blank" title="Chọn tích từng tờ bản vẽ bất kỳ (Tầng 1, Tầng 2, Sơ đồ Điện) để in lẻ hoặc gộp chung thành 1 file PDF A4" class="only-owner-download shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold bg-violet-600 hover:bg-violet-700 text-white shadow-sm transition whitespace-nowrap">
+        🖨️ Chọn Tờ In / Gộp PDF
       </a>
       <a href="Bang_Boc_Tach_Vat_Tu_Mua_Sam.html" target="_blank" title="Mở Bảng bóc tách chi tiết toàn bộ Vật tư - Đường ống - Thiết bị &amp; Dự toán chi phí theo giá thị trường" class="shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold bg-amber-600 hover:bg-amber-700 text-white shadow-sm transition whitespace-nowrap">
         💰 Bóc tách &amp; Dự toán
@@ -134,6 +200,9 @@
       </button>
       <button id="quick-light" type="button" class="shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 transition whitespace-nowrap">
         🌤️ Dịu rõ
+      </button>
+      <button id="btn-reset-default-view" type="button" title="Đặt lại góc nhìn 3D &amp; toàn bộ các thẻ ẩn/hiện về trạng thái mặc định ban đầu (Bình thường nhấn F5 sẽ tự động giữ nguyên góc nhìn &amp; các thẻ cuối cùng bạn đang xem!)" class="shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition whitespace-nowrap">
+        ↺ Mặc định gốc
       </button>
     </div>
   </header>
@@ -172,43 +241,43 @@
                   <td class="p-2 font-bold text-amber-700">Chưa đổ (T1–T2)</td>
                   <td class="p-2 font-semibold">7 Cột chính từ Sàn T1 đi lên C1→C7 (1A,1B,2A,2B,3A,3B,4B)</td>
                   <td class="p-2 mono font-bold text-amber-800">220 × 220 mm (4Ø18)</td>
-                  <td class="p-2">Màu vàng cam (chưa thi công): Chịu tải thiết kế ~52 tấn/cột (dư tải nâng Tầng 3); để sẵn râu thép chờ Ø18 dài 72cm tại Sàn T2 &amp; đỉnh T2</td>
+                  <td class="p-2">Màu vàng cam (chưa thi công): Cao tầng T1→T2 = 3,60m; T2→Sàn T3 tương lai = 3,30m (+6,90m) ⇒ Đổ bê tông 9 cột T2 dừng đúng đáy dầm T3 ở +6,46m (cao 2,86m) + râu chờ 4Ø18 dài 1,20m</td>
                 </tr>
                 <tr class="bg-amber-50/60">
                   <td class="p-2 font-bold text-amber-700">Chưa đổ (T2)</td>
-                  <td class="p-2 font-semibold">Dầm khung chính Sàn T2 (Trục 1,2,3,B · Trục A · Mặt vát) &amp; Giằng mái</td>
-                  <td class="p-2 mono font-bold text-amber-800">220×400 · 220×420 · 220×450</td>
-                  <td class="p-2">Đã kiểm toán TCVN 5574:2018 gánh cột cấy CB1/CB2 &amp; nhịp xiên 5,58m; kèm hệ Dầm khóa đỉnh cột T2 (220×250) chờ nâng tầng</td>
+                  <td class="p-2 font-semibold">Dầm khung chính Sàn T2 (DC-B, DC1, DC-A, DC-Vát · DC2, DC3)</td>
+                  <td class="p-2 mono font-bold text-amber-800">220×440 · 220×400 mm</td>
+                  <td class="p-2">Đã kiểm toán TCVN 5574:2018 gánh cột cấy CB1/CB2 &amp; nhịp xiên 5,58m; nhấn chuột trực tiếp trên 3D để xem mã ký hiệu khớp bản vẽ 2D</td>
                 </tr>
                 <tr class="bg-amber-50/60">
                   <td class="p-2 font-bold text-amber-700">Bổ sung T1–T2</td>
                   <td class="p-2 font-semibold">2 Cột góc xuyên suốt T1–T2: CB1 (7,94; 4,20) &amp; CB2 (11,88; 0,22) + Giằng móng mở rộng</td>
-                  <td class="p-2 mono font-bold text-amber-800">220×220 &amp; GM 260×450</td>
-                  <td class="p-2">Hạ thẳng cột từ T2 xuyên qua tường góc đặc T1 xuống 2 dầm giằng móng khoan cấy Hilti vào Đài cọc DC3 &amp; DC4 (triệt tiêu cột lơ lửng, giảm 75% tải dầm!)</td>
+                  <td class="p-2 mono font-bold text-amber-800">220×220 &amp; Đế GM 220/330×700</td>
+                  <td class="p-2">Hạ thẳng cột từ T2 xuyên qua tường góc đặc T1 xuống 2 đế mở rộng khoan cấy Hilti vào Đài cọc DC3-3A &amp; DC4-4B (triệt tiêu cột lơ lửng)</td>
+                </tr>
+                <tr class="bg-amber-50/60">
+                  <td class="p-2 font-bold text-amber-700">Đỉnh T2 (+6,46m)</td>
+                  <td class="p-2 font-semibold">Giằng BTCT khóa tường bao GT-B, GT-1, GT-A, GT-Vát (đã bỏ CB3 &amp; dầm lớn 220×250)</td>
+                  <td class="p-2 mono font-bold text-amber-800">110×150 mm (4Ø10 · Đai Ø6a200)</td>
+                  <td class="p-2">Cốt +6,31→+6,46m (= đáy dầm Sàn T3 220×440, trên xây 29cm gạch M50 + ty neo M12×450 chống gió bốc mái tôn); râu chờ 4Ø18 dài 1,20m (đứng 1,20m Trục B; đứng 50cm + gập L 70cm vùng mái thấp)</td>
                 </tr>
                 <tr class="bg-amber-50/60">
                   <td class="p-2 font-bold text-amber-700">Bổ sung T2</td>
-                  <td class="p-2 font-semibold">Bổ trụ CB3 (x=6,26; z=2,06)</td>
-                  <td class="p-2 mono font-bold text-amber-800">150 × 200 mm</td>
-                  <td class="p-2">Khóa cứng nút chữ T giữa tường ngăn Phòng 2, khung cửa lùa P2 và mặt trước WC P2</td>
-                </tr>
-                <tr class="bg-amber-50/60">
-                  <td class="p-2 font-bold text-amber-700">Bổ sung T2</td>
-                  <td class="p-2 font-semibold">3 Trụ đỡ Téc CB4, CB5 (x=3,05) &amp; CB6 (x=4,23; z=2,06)</td>
+                  <td class="p-2 font-semibold">3 Trụ đỡ Téc CB4, CB5 (x=2,85) &amp; CB6 (x=4,23; z=2,06)</td>
                   <td class="p-2 mono font-bold text-amber-800">180 × 180 mm</td>
-                  <td class="p-2">Cùng Cột C3 (2-B) &amp; khung 4 dầm bo khép kín 180×250 đỡ sàn BTCT đặt Téc Sơn Hà 1500L (~1,65 tấn, chịu tải &gt;3,2 tấn)</td>
+                  <td class="p-2">Cùng Cột C3 (2-B) &amp; khung 4 dầm bo khép kín DT-1..4 (180×250) đỡ sàn BTCT (1,60×2,10 m = 3,36 m²) đặt Bồn ngang Tân Á 1500L F1140 (chịu tải &gt;3,2 tấn)</td>
                 </tr>
                 <tr class="bg-amber-50/60">
                   <td class="p-2 font-bold text-amber-700">Bổ sung T2</td>
-                  <td class="p-2 font-semibold">Dầm phụ sàn T2: DP-T2A (x=6,26) &amp; DP-T2B (z=2,58)</td>
+                  <td class="p-2 font-semibold">Dầm phụ sàn T2: DP-T2A (x=6,26) &amp; DP-T2B (z=2,67 nối Trục 2→DP-T2A)</td>
                   <td class="p-2 mono font-bold text-amber-800">220×350 &amp; 180×300</td>
-                  <td class="p-2">Khóa cứng mép phải &amp; miệng lỗ cầu thang, đỡ trực tiếp tường ngăn Sảnh – Phòng 2 tại Sàn T2</td>
+                  <td class="p-2">Khóa cứng mép phải &amp; miệng lỗ cầu thang, đỡ trực tiếp tường ngăn Sảnh – Phòng 2 (đã bỏ trụ cấy CB3 trên giữa nhịp DP-T2A!)</td>
                 </tr>
                 <tr class="bg-amber-50/60">
                   <td class="p-2 font-bold text-amber-700">Bổ sung T2</td>
-                  <td class="p-2 font-semibold">Dầm DP-WC1 (x=3,05 nối Trục B→A), Dầm ngang &amp; Công-xôn</td>
-                  <td class="p-2 mono font-bold text-amber-800">200×350 &amp; Đua 220×300</td>
-                  <td class="p-2">DP-WC1 (200×350) + dầm ngang (200×320) đỡ trụ Téc CB4; 5 dầm công-xôn 220×300 đua ban công 0,90m</td>
+                  <td class="p-2 font-semibold">Dầm DP-WC1, DP-WC1B, Công-xôn CX-1..3/A/V1/V2 &amp; Bo BC DB-BC1/2</td>
+                  <td class="p-2 mono font-bold text-amber-800">200×350 · 220×300 · 150×250</td>
+                  <td class="p-2">DP-WC1 (200×350) + DP-WC1B (200×320) đỡ trụ Téc CB4; hệ công-xôn 220×300 (gồm CX-V2 đeo đối trọng góc phải) đua ban công 0,90m</td>
                 </tr>
               </tbody>
             </table>
@@ -230,17 +299,17 @@
                 <tr>
                   <td class="p-2 font-bold text-rose-700">Hộp kỹ thuật HKT1 (WC P1 &amp; Máy giặt)</td>
                   <td class="p-2 mono">x = 3,92..4,12 · z = 0,22..0,42 (Tâm lỗ 3,98; 0,32)</td>
-                  <td class="p-2">Nép sát sườn trái Cột C3 (2-B), cách mép Dầm Trục B <strong>10 cm</strong> và Dầm Trục 2 <strong>14 cm</strong>. Gom thoát xí WC P1 (Ø110 đỏ), thoát sàn + lavabo + Máy giặt vòng trước Cột 2-B (Ø90 xanh lá) &amp; ống cấp PPR Ø34 từ Téc 1500L.</td>
+                  <td class="p-2">Nép sát sườn trái Cột C3 (2-B), cách mép Dầm Trục B <strong>10 cm</strong> và Dầm Trục 2 <strong>14 cm</strong>. Gom thoát xí WC P1 (Ø110 đỏ), thoát sàn + Máy giặt + nhánh chung <strong>Lavabo &amp; Bếp mini P1 (Ø60 treo dưới sàn T2, lọt dưới dầm DP-WC1, đấu Tê Y 45° tại (4,03; 1,62))</strong> &amp; ống cấp PPR Ø34 từ Téc 1500L.</td>
                 </tr>
                 <tr class="bg-sky-50/40">
                   <td class="p-2 font-bold text-rose-700">Hộp kỹ thuật HKT2 (WC Phòng 2)</td>
                   <td class="p-2 mono">x = 6,32..6,52 · z = 0,22..0,42 (Tâm lỗ 6,42; 0,32)</td>
-                  <td class="p-2">Đặt ở <strong>góc trái WC P2</strong>: Né Dầm Trục B (z≤0,22), Dầm DP-T2A (x≤6,36), Cột C5 3-B (x≥7,07) và xuống cốt móng <strong>nằm ngoài hoàn toàn Đài cọc DC2 (x=6,53..7,83)</strong>! Dưới T1 hộp ống nép kín sát vách phải cầu thang.</td>
+                  <td class="p-2">Đặt ở <strong>góc trái WC P2</strong>: Né Dầm Trục B (z≤0,22), Dầm DP-T2A (x≤6,36), Cột C5 3-B (x≥7,07) và xuống cốt móng <strong>nằm ngoài hoàn toàn Đài cọc DC2 (x=6,53..7,83)</strong>! Gom thoát xí WC P2 (Ø110 đỏ), thoát sàn &amp; nhánh chung <strong>Lavabo + Bếp mini P2 (Ø60 treo dưới sàn T2, lọt dưới dầm DC3, đấu Tê Y 45° tại (6,42; 1,50))</strong>.</td>
                 </tr>
                 <tr>
-                  <td class="p-2 font-bold text-teal-800">Điều chỉnh Vách WC P2 &amp; Cửa sổ đôi P2</td>
-                  <td class="p-2 mono">Vách phải WC P2: x = 7,34m · CS đôi ôm Cột 3-A</td>
-                  <td class="p-2">Vách phải WC P2 ôm trọn mặt phải Cột C5 (3-B: 7,07..7,29) tựa trên Dầm Trục 3 (lọt lòng WC ~0,97×1,85m). Cửa sổ P2 mặt 8m tách thành <strong>2 khoang 0,64×1,35m &amp; 0,52×1,35m</strong> ôm 2 bên Cột C6 (3-A), đồng đỉnh 2,20m.</td>
+                  <td class="p-2 font-bold text-teal-800">Điều chỉnh Vách WC P2 &amp; Hệ cửa sổ trượt T2</td>
+                  <td class="p-2 mono">Vách phải WC P2: x = 7,34m · CS1-P2 trượt dọc</td>
+                  <td class="p-2">Vách phải WC P2 ôm trọn mặt phải Cột C5 (3-B: 7,07..7,29) tựa trên Dầm Trục 3 (lọt lòng WC ~0,97×1,86m). Toàn bộ cửa sổ T2 chuyển sang hệ <strong>trượt ngang 2 cánh</strong> (<code>CS1-P1, CS2-P1: 900×1.350</code>; <code>CS2-P2, CS3-P2: 840×1.355</code>); riêng <code>CS1-P2 (680×1.350)</code> sát trái Cột C6 dùng <strong>trượt dọc</strong> không vướng ban công. Đáy CS T2 cách sàn <strong>850 mm</strong>.</td>
                 </tr>
                 <tr class="bg-sky-50/40">
                   <td class="p-2 font-bold text-amber-800">Bể tự hoại 3 ngăn (Bể phốt BTCT) &amp; WC T1</td>
@@ -260,10 +329,10 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="bg-emerald-50/70 p-3 rounded-xl border border-emerald-200 space-y-1">
             <div class="font-bold text-emerald-900 text-[11px] uppercase">3. Kích thước Phòng &amp; Hệ Cửa Sau Điều Chỉnh Cột</div>
-            <div>• <strong>Tầng 1 (Cao 3,60m · Gạch lát nền 60×60 cm [600×600 mm]):</strong> PK &amp; Để xe <span class="mono">18,0 m²</span> · Bếp &amp; Ăn <span class="mono">14,7 m²</span> (Rèm PVC xây trán sát trần 3,60m) · WC T1 <span class="mono">1,62 m²</span></div>
-            <div>• <strong>Cửa T1:</strong> Cửa chính vát <span class="mono">3,60×2,65 m</span> (Cửa cuốn tự động + Tam cấp trong đất) · CS PK <span class="mono">1,80×1,30 m</span> · CS Bếp kéo ngang <span class="mono">1,00×0,50 m</span> (Kính 1 chiều + Song sắt)</div>
-            <div>• <strong>Tầng 2 (Trần thả 600×600 &amp; Khung kèo mái tôn):</strong> Phòng 1 <span class="mono">13,84 m²</span> + WC P1 · Sảnh Giữa <span class="mono">4,66 m²</span> · Phòng 2 <span class="mono">12,16 m²</span> + WC P2</div>
-            <div>• <strong>Cho thuê độc lập:</strong> Tủ tổng Góc Trục B–4 gồm <strong>4 Công tơ điện</strong> (Điện Chung Bơm/Cửa cuốn + T1 tách riêng Lộ Bếp + P1 + P2) &amp; <strong>3 Công tơ nước riêng</strong></div>
+            <div>• <strong>Tầng 1 (Cao 3,60m · Trần thả 600×600 cao +3,00m · Gạch lát nền 60×60 cm):</strong> PK &amp; Để xe <span class="mono">18,0 m²</span> · Bếp &amp; Ăn <span class="mono">14,7 m²</span> (Không lắp trần giả trong WC T1 &amp; ô cầu thang · Rèm PVC lắp dưới trần +3,00m, vách trán kín lên +3,60m) · WC T1 <span class="mono">1,62 m²</span></div>
+            <div>• <strong>Cửa T1:</strong> Cửa chính vát <span class="mono">3,60×2,65 m</span> (Cửa cuốn ngoài dưới gầm BC T2 + Kính CL 10mm: 2 vách 900 + 2 trượt 900×2,20m + trán trên 45cm · Bậc 3 sát cửa cuốn + 2 bậc ngoài &amp; Ram dốc 84cm gọn dưới BC T2) · CS PK trượt 2 cánh <span class="mono">1,80×1,30 m</span> · CS Bếp kéo ngang <span class="mono">1,00×0,50 m</span> (Kính 1 chiều + Song sắt)</div>
+            <div>• <strong>Tầng 2 (Trần thả 600×600 &amp; Khung kèo mái tôn):</strong> Phòng 1 <span class="mono">13,44 m²</span> + WC P1 (<span class="mono">1,22×1,86m · 2,27 m²</span>, cửa đi P1 bản lề mở ra ngoài về Ban công) · Sảnh Giữa <span class="mono">4,87 m²</span> · Phòng 2 <span class="mono">12,16 m²</span> + WC P2</div>
+            <div>• <strong>Cho thuê độc lập:</strong> Tủ tổng <strong>MSB-T1</strong> khoang cột <strong>C6–CB1</strong> (gồm CD Tổng M0, SPD, <strong>CT-T1</strong>, toàn bộ AT T1 &amp; Bếp, 6 AT Điện chung) · Công tơ riêng từng phòng T2 (<strong>CT-P1, CT-P2</strong>) &amp; <strong>3 Công tơ nước riêng</strong></div>
           </div>
           <div class="bg-indigo-50/70 p-3 rounded-xl border border-indigo-200 space-y-1">
             <div class="font-bold text-indigo-900 text-[11px] uppercase">4. Tủ Bếp Chữ L, Thiết bị Điện &amp; Quy Ước Màu MEP</div>
@@ -319,10 +388,154 @@
     </div>
   </div>
 
+  <!-- KHO ỨNG DỤNG XEM & XUẤT 2D TOÀN MÀN HÌNH (CHẠY OFFLINE 100% TRONG FILE CHIA SẺ HTML) -->
+  <dialog id="hub-2d-dialog" aria-labelledby="hub-2d-title">
+    <div id="hub-2d-restore-pill">
+      <button type="button" id="hub-2d-restore-btn" class="hub-restore-btn">🎛️ Hiện thẻ 2D</button>
+      <button type="button" id="hub-2d-restore-close" class="hub-restore-btn is-close" title="Đóng và quay lại mô hình 3D">✕ 3D</button>
+    </div>
+    <div id="hub-2d-header">
+      <div class="hub-2d-brand-row">
+        <button type="button" id="hub-2d-toggle-tabs" class="hub-top-btn is-toggle" title="Thu gọn / Hiện danh sách thẻ ứng dụng 2D">🔼 Thu thẻ</button>
+        <button type="button" id="hub-2d-hide-all" class="hub-top-btn is-hide" title="Ẩn toàn bộ thanh thẻ phía trên để xem bản vẽ 2D toàn màn hình 100% trên điện thoại">⛶ Ẩn hết</button>
+        <h2 id="hub-2d-title">🗂️ Kho Ứng dụng &amp; Xuất 2D</h2>
+        <span id="hub-2d-mode-badge">📁 Chế độ Thư mục Dự án</span>
+      </div>
+      <div id="hub-2d-tabs" role="tablist" aria-label="Danh sách ứng dụng 2D"></div>
+      <div class="hub-2d-header-actions">
+        <button type="button" id="hub-2d-print" class="hub-top-btn is-print" style="display:none;">🖨️ In / Lưu PDF</button>
+        <button type="button" id="hub-2d-popout" class="hub-top-btn" style="display:none;">↗️ Mở tab riêng</button>
+        <button type="button" id="hub-2d-dl-html" class="hub-top-btn" style="display:none;">⬇️ Xuất HTML 2D</button>
+        <button type="button" id="hub-2d-close" class="hub-top-btn is-close">✕ Quay lại 3D</button>
+      </div>
+    </div>
+    <div id="hub-2d-body">
+      <div id="hub-2d-dashboard"></div>
+      <div id="hub-2d-frame-wrap" style="display:none;">
+        <div id="hub-2d-loading">
+          <div class="w-8 h-8 border-4 border-emerald-400 border-t-transparent rounded-full animate-spin"></div>
+          <div id="hub-2d-loading-text">Đang mở ứng dụng 2D...</div>
+        </div>
+        <iframe id="hub-2d-frame" title="Trình xem ứng dụng 2D nhúng sẵn"></iframe>
+      </div>
+    </div>
+    <div id="hub-2d-toast" role="status" aria-live="polite"></div>
+  </dialog>
+
   <!-- KHUNG HIỂN THỊ 3D 360° -->
   <main id="view-3d">
     <div id="canvas-container"></div>
     <div id="labels-layer"></div>
+    <div id="switch-pins-layer" style="display:none;"></div>
+    <div id="measure-labels-layer"></div>
+
+    <!-- BẢNG ĐIỀU KHIỂN CHẾ ĐỘ BUỔI TỐI: NHẤN TỪNG CÔNG TẮC & XEM ĐÈN NÀO BẬT -->
+    <section id="night-switch-hud" style="display:none;" aria-label="Bảng điều khiển công tắc buổi tối">
+      <div class="flex items-center justify-between gap-2 px-3 py-2 bg-slate-950/95 text-white rounded-t-2xl border-b border-slate-700/80 shrink-0">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="text-sm">🌙</span>
+            <span class="text-xs font-extrabold tracking-tight text-amber-300 truncate">Thử Công tắc &amp; Đèn Buổi tối</span>
+          </div>
+          <div id="night-hud-count" class="text-[10px] font-bold text-slate-300 mt-0.5">Đang sáng: 0/29 đèn</div>
+        </div>
+        <div class="flex items-center gap-1 shrink-0">
+          <button id="btn-night-collapse" type="button" title="Thu gọn bảng công tắc" class="w-6 h-6 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[10px] font-bold flex items-center justify-center transition">▲</button>
+          <button id="btn-night-exit" type="button" title="Thoát chế độ buổi tối về ban ngày" class="px-2 h-6 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[10px] font-extrabold flex items-center justify-center transition">☀️ Ban ngày</button>
+        </div>
+      </div>
+
+      <div id="night-hud-body" class="p-2.5 flex flex-col gap-2 text-xs overflow-hidden">
+        <div id="night-selected-box" class="bg-slate-900/90 border border-slate-700 rounded-xl p-2.5 shrink-0"></div>
+
+        <button id="btn-night-facade-show" type="button" title="Hiện đủ 2 tầng + Mái tôn, tắt cắt tường, bật đèn trang trí mặt tiền T1 &amp; viền LED ban công T2 như phối cảnh mẫu!" class="w-full px-2.5 py-1.5 rounded-xl text-[10.5px] font-extrabold bg-gradient-to-r from-amber-500/30 to-yellow-500/25 hover:from-amber-500/45 hover:to-yellow-500/40 text-amber-200 border border-amber-400/75 shadow-sm transition shrink-0">✨ Phối cảnh Mặt tiền Đêm (Như ảnh mẫu)</button>
+
+        <div class="grid grid-cols-2 gap-1 shrink-0">
+          <button id="btn-night-all-off" type="button" class="px-2 py-1.5 rounded-lg text-[10.5px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 transition">🌑 Tắt hết đèn</button>
+          <button id="btn-night-all-on" type="button" class="px-2 py-1.5 rounded-lg text-[10.5px] font-bold bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-400/60 transition">💡 Bật hết đèn</button>
+          <button id="btn-night-toggle-pins" type="button" class="night-chip-active px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-600 transition">📍 Nhãn 3D: Bật</button>
+          <button id="btn-night-toggle-traces" type="button" class="night-chip-active px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-600 transition">🔦 Tia nối: Bật</button>
+        </div>
+
+        <div class="grid grid-cols-4 gap-1 shrink-0">
+          <button type="button" data-night-filter="all" class="night-chip-active px-1 py-1 rounded-lg text-[9.5px] font-bold bg-slate-800 text-slate-300 border border-slate-600 transition">Tất cả (14)</button>
+          <button type="button" data-night-filter="T1" class="px-1 py-1 rounded-lg text-[9.5px] font-bold bg-slate-800 text-slate-300 border border-slate-600 transition">Tầng 1 (6)</button>
+          <button type="button" data-night-filter="T2" class="px-1 py-1 rounded-lg text-[9.5px] font-bold bg-slate-800 text-slate-300 border border-slate-600 transition">Tầng 2 (8)</button>
+          <button type="button" data-night-filter="BC" class="px-1 py-1 rounded-lg text-[9px] font-bold bg-slate-800 text-slate-300 border border-slate-600 transition whitespace-nowrap">MT &amp; BC (5)</button>
+        </div>
+
+        <div id="night-switch-list" class="space-y-1.5 overflow-y-auto pr-0.5 max-h-60"></div>
+      </div>
+    </section>
+
+    <!-- BẢNG THƯỚC ĐO KÍCH THƯỚC 3D NỔI -->
+    <section id="measure-hud" style="display:none;" aria-label="Thước đo kích thước 3D">
+      <div class="flex items-center justify-between gap-2 px-3 py-2 bg-slate-900 text-white rounded-t-2xl shrink-0">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span class="text-sm">📐</span>
+          <span class="text-xs font-extrabold tracking-tight truncate">Thước đo kích thước 3D</span>
+        </div>
+        <div class="flex items-center gap-1 shrink-0">
+          <button id="btn-measure-collapse" type="button" title="Thu gọn bảng thước đo" class="w-6 h-6 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-[10px] font-bold flex items-center justify-center transition">▲</button>
+          <button id="btn-measure-close" type="button" title="Thoát chế độ đo (Esc)" class="w-6 h-6 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-bold flex items-center justify-center transition">✕</button>
+        </div>
+      </div>
+
+      <div id="measure-hud-body" class="p-2.5 flex flex-col gap-2 text-xs">
+        <div id="measure-status" class="text-[11px] font-semibold text-teal-900 bg-teal-50 border border-teal-200 rounded-xl px-2.5 py-1.5 leading-snug">
+          Bấm chọn điểm A trên mô hình 3D (Kéo/xoay/zoom bình thường)
+        </div>
+
+        <div class="grid grid-cols-3 gap-1">
+          <button type="button" data-measure-mode="free" class="measure-pill-active px-2 py-1 rounded-lg text-[10.5px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition">📏 Tự do</button>
+          <button type="button" data-measure-mode="horiz" class="px-2 py-1 rounded-lg text-[10.5px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition">↔️ Ngang</button>
+          <button type="button" data-measure-mode="vert" class="px-2 py-1 rounded-lg text-[10.5px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition">↕️ Đứng</button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-1">
+          <div class="flex items-center gap-1">
+            <button id="btn-measure-snap" type="button" title="Bắt điểm góc, trung điểm cạnh và điểm đo cũ" class="measure-pill-active px-2 py-1 rounded-lg text-[10.5px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition">🧲 Bắt điểm: Bật</button>
+            <button id="btn-measure-chain" type="button" title="Tự động dùng điểm B làm điểm A cho phép đo kế tiếp" class="px-2 py-1 rounded-lg text-[10.5px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition">🔗 Nối tiếp: Tắt</button>
+          </div>
+          <div class="inline-flex items-center gap-0.5 bg-slate-100 p-0.5 rounded-lg border border-slate-300">
+            <button type="button" data-measure-unit="m" class="measure-pill-active px-1.5 py-0.5 rounded-md text-[10px] font-extrabold text-slate-800 transition">m</button>
+            <button type="button" data-measure-unit="cm" class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold text-slate-800 transition">cm</button>
+            <button type="button" data-measure-unit="mm" class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold text-slate-800 transition">mm</button>
+          </div>
+        </div>
+
+        <div class="bg-slate-900 text-white rounded-xl p-2.5 space-y-0.5">
+          <div class="flex items-center justify-between gap-2">
+            <span id="measure-live-main" class="mono text-base font-extrabold text-emerald-300">---</span>
+            <span id="measure-snap-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-amber-300 border border-slate-700 shrink-0">🧲 Bắt điểm: Bật</span>
+          </div>
+          <div id="measure-live-sub" class="text-[10.5px] text-slate-300">Rê chuột lên tường, cột, sàn hoặc thiết bị</div>
+          <div id="measure-live-coord" class="mono text-[10px] text-sky-300">Cao độ Y: ---</div>
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex items-center justify-between text-[10.5px] font-bold text-slate-700">
+            <span>Danh sách phép đo (<span id="measure-count">0</span>)</span>
+            <span class="text-[9.5px] font-semibold text-slate-500">Giữ Shift: Khóa trục</span>
+          </div>
+          <div id="measure-list" class="max-h-36 overflow-y-auto space-y-1 pr-0.5"></div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-1 pt-0.5 border-t border-slate-200">
+          <button id="btn-measure-undo" type="button" class="px-2 py-1 rounded-lg text-[10.5px] font-bold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 transition">↩️ Hoàn tác</button>
+          <button id="btn-measure-toggle-vis" type="button" class="px-2 py-1 rounded-lg text-[10.5px] font-bold bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-300 transition">👁️ Ẩn nét đo</button>
+          <button id="btn-measure-clear" type="button" class="px-2 py-1 rounded-lg text-[10.5px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-300 transition">🗑️ Xóa hết</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- THANH THU GỌN KHI ĐÃ TẮT CHẾ ĐỘ ĐO NHƯNG CÒN NÉT ĐO -->
+    <div id="measure-mini-pill" style="display:none;" class="fixed right-2.5 bottom-14 z-30 bg-white/95 backdrop-blur px-2.5 py-1.5 rounded-full border border-teal-400 shadow-lg flex items-center gap-1.5 text-[11px] font-bold text-slate-800">
+      <span>📐 Đang hiện <span id="measure-mini-count" class="text-teal-700 font-extrabold">0</span> phép đo</span>
+      <button id="btn-mini-resume" type="button" class="px-2 py-0.5 rounded-full bg-teal-600 hover:bg-teal-700 text-white text-[10.5px] font-bold transition">Đo tiếp</button>
+      <button id="btn-mini-vis" type="button" class="px-2 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-[10.5px] font-bold transition">👁️ Ẩn</button>
+      <button id="btn-mini-clear" type="button" class="px-2 py-0.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 text-[10.5px] font-bold transition">Xóa</button>
+    </div>
 
     <!-- MENU CHUỘT PHẢI ĐÁNH DẤU TIẾN ĐỘ THI CÔNG TRỰC TIẾP TRÊN MÔ HÌNH 3D -->
     <div id="context-menu-3d" style="display:none;" class="fixed z-[90] w-60 bg-white/98 backdrop-blur rounded-2xl shadow-2xl border border-slate-300 p-2 text-xs space-y-1">
@@ -373,11 +586,16 @@
     <div class="flex items-center justify-between px-3.5 py-2.5 bg-slate-50 border-b border-slate-200 shrink-0">
       <div>
         <div class="text-xs font-extrabold text-slate-900">Điều khiển Kết cấu · Kiến trúc · Cơ · Điện · Nội thất</div>
-        <div class="text-[10.5px] text-slate-500">Chuột trái / 1 ngón: Kéo nhà · Chuột phải / 2 ngón trượt: Xoay · Chụm/Lăn: Phóng</div>
+        <div class="text-[10.5px] text-slate-500">F5 tự giữ nguyên góc nhìn &amp; thẻ ẩn/hiện · Chuột phải/2 ngón: Xoay</div>
       </div>
-      <button id="sidebar-close-btn" type="button" title="Thu gọn bảng điều khiển" class="w-7 h-7 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs flex items-center justify-center transition">
-        ✕
-      </button>
+      <div class="flex items-center gap-1 shrink-0">
+        <button id="btn-sidebar-reset-view" type="button" title="Đặt lại góc nhìn &amp; các thẻ ẩn/hiện về trạng thái mặc định ban đầu" class="px-2 h-7 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-[10.5px] flex items-center justify-center transition">
+          ↺ Mặc định
+        </button>
+        <button id="sidebar-close-btn" type="button" title="Thu gọn bảng điều khiển" class="w-7 h-7 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs flex items-center justify-center transition">
+          ✕
+        </button>
+      </div>
     </div>
 
     <div id="sidebar-scroll" class="space-y-3">
@@ -422,7 +640,7 @@
           </label>
           <div class="flex items-center gap-2">
             <span class="text-[10px] font-semibold text-cyan-900 shrink-0">Cao độ cắt:</span>
-            <input id="range-cutheight" type="range" min="45" max="240" value="115" class="flex-1 accent-cyan-600 cursor-pointer" />
+            <input id="range-cutheight" type="range" min="45" max="310" value="115" class="flex-1 accent-cyan-600 cursor-pointer" />
             <span id="val-cutheight" class="mono text-[10px] font-bold text-cyan-900 w-11 text-right">1.15 m</span>
           </div>
         </div>
@@ -437,6 +655,19 @@
             <span class="text-[10px] font-semibold text-violet-900 shrink-0">Độ rõ tường:</span>
             <input id="range-wall-xray" type="range" min="5" max="80" value="11" class="flex-1 accent-violet-600 cursor-pointer" />
             <span id="val-wall-xray" class="mono text-[10px] font-bold text-violet-900 w-9 text-right">11%</span>
+          </div>
+        </div>
+
+        <div class="bg-white/90 p-2 rounded-lg border border-sky-300 space-y-1">
+          <label class="relative flex items-center justify-between gap-2 cursor-pointer">
+            <span class="text-[11px] font-bold text-sky-950">🔍 Xuyên thấu sàn soi ống dưới sàn</span>
+            <input id="toggle-floor-xray" type="checkbox" class="sr-only peer" />
+            <div class="w-9 h-5 shrink-0 bg-slate-300 rounded-full peer peer-checked:bg-sky-600 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:w-4 after:h-4 after:rounded-full after:transition-transform peer-checked:after:translate-x-4"></div>
+          </label>
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-semibold text-sky-900 shrink-0">Độ mờ sàn:</span>
+            <input id="range-floor-xray" type="range" min="4" max="80" value="10" class="flex-1 accent-sky-600 cursor-pointer" />
+            <span id="val-floor-xray" class="mono text-[10px] font-bold text-sky-900 w-9 text-right">10%</span>
           </div>
         </div>
       </div>
@@ -455,12 +686,22 @@
           <div class="w-8 h-4 shrink-0 bg-slate-300 rounded-full peer peer-checked:bg-teal-600 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:w-3 after:h-3 after:rounded-full after:transition-transform peer-checked:after:translate-x-4"></div>
         </label>
         <label class="relative flex items-center justify-between gap-2 cursor-pointer bg-white/80 pl-5 pr-2.5 py-1 rounded-lg border border-dashed border-slate-300">
+          <span class="text-[10.5px] font-semibold text-slate-700">↳ 🏁 Trần thả thạch cao 600×600 &amp; Ty giằng T1 (+3,00 m)</span>
+          <input id="toggle-ceiling-t1" type="checkbox" checked class="sr-only peer" />
+          <div class="w-8 h-4 shrink-0 bg-slate-300 rounded-full peer peer-checked:bg-teal-600 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:w-3 after:h-3 after:rounded-full after:transition-transform peer-checked:after:translate-x-4"></div>
+        </label>
+        <label class="relative flex items-center justify-between gap-2 cursor-pointer bg-amber-50/80 pl-5 pr-2.5 py-1 rounded-lg border border-dashed border-amber-300">
+          <span class="text-[10.5px] font-semibold text-amber-950">↳ 🟧 Tách riêng Hệ Dầm Đỡ Sàn T2 (Soi khe hở trần T1)</span>
+          <input id="toggle-beams-t2" type="checkbox" class="sr-only peer" />
+          <div class="w-8 h-4 shrink-0 bg-slate-300 rounded-full peer peer-checked:bg-amber-600 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:w-3 after:h-3 after:rounded-full after:transition-transform peer-checked:after:translate-x-4"></div>
+        </label>
+        <label class="relative flex items-center justify-between gap-2 cursor-pointer bg-white/80 pl-5 pr-2.5 py-1 rounded-lg border border-dashed border-slate-300">
           <span class="text-[10.5px] font-semibold text-slate-700">↳ 🏁 Trần thả thạch cao 600×600 &amp; Ty giằng T2</span>
           <input id="toggle-ceiling-t2" type="checkbox" checked class="sr-only peer" />
           <div class="w-8 h-4 shrink-0 bg-slate-300 rounded-full peer peer-checked:bg-teal-600 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:w-3 after:h-3 after:rounded-full after:transition-transform peer-checked:after:translate-x-4"></div>
         </label>
         <label class="relative flex items-center justify-between gap-2 cursor-pointer bg-white/70 pl-7 pr-2.5 py-1 rounded-lg border border-dashed border-blue-200">
-          <span class="text-[10px] font-semibold text-blue-900">↳ ⬜ Ẩn tấm 600×600 (Chỉ soi khung xương &amp; giằng)</span>
+          <span class="text-[10px] font-semibold text-blue-900">↳ ⬜ Ẩn tấm 600×600 T1 &amp; T2 (Chỉ soi khung xương &amp; giằng)</span>
           <input id="toggle-hide-ceiling-tiles" type="checkbox" class="sr-only peer" />
           <div class="w-8 h-4 shrink-0 bg-slate-300 rounded-full peer peer-checked:bg-blue-600 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:w-3 after:h-3 after:rounded-full after:transition-transform peer-checked:after:translate-x-4"></div>
         </label>
@@ -495,27 +736,35 @@
           <div class="w-9 h-5 shrink-0 bg-slate-300 rounded-full peer peer-checked:bg-cyan-600 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:w-4 after:h-4 after:rounded-full after:transition-transform peer-checked:after:translate-x-4"></div>
         </label>
         <label class="relative flex items-center justify-between gap-2 cursor-pointer bg-sky-50 px-2.5 py-1.5 rounded-lg border border-sky-300">
-          <span class="text-[11px] font-bold text-sky-950">🚰 Phần Cơ: Hệ thống Đường ống Cấp – Thoát nước</span>
+          <span class="text-[11px] font-bold text-sky-950">🚰 Phần Cơ: Cấp – Thoát nước (Tự tắt/bật theo Tầng 1 &amp; 2)</span>
           <input id="toggle-mep" type="checkbox" class="sr-only peer" />
           <div class="w-9 h-5 shrink-0 bg-slate-300 rounded-full peer peer-checked:bg-sky-600 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:w-4 after:h-4 after:rounded-full after:transition-transform peer-checked:after:translate-x-4"></div>
         </label>
+        <label class="relative flex items-center justify-between gap-2 cursor-pointer bg-sky-50/80 pl-5 pr-2.5 py-1 rounded-lg border border-dashed border-sky-400">
+          <span class="text-[10.5px] font-semibold text-sky-950">↳ 🗄️ 2 Bể ngầm T1: Bể nước 4,6m³ &amp; Bể phốt (Tự ẩn khi tắt T1)</span>
+          <input id="toggle-undertanks" type="checkbox" checked class="sr-only peer" />
+          <div class="w-8 h-4 shrink-0 bg-slate-300 rounded-full peer peer-checked:bg-sky-600 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:w-3 after:h-3 after:rounded-full after:transition-transform peer-checked:after:translate-x-4"></div>
+        </label>
         <label class="relative flex items-center justify-between gap-2 cursor-pointer bg-cyan-50 px-2.5 py-1.5 rounded-lg border border-cyan-400">
-          <span class="text-[11px] font-bold text-cyan-950">🌬️ Thông gió &amp; Điều hòa: Ống hút mùi 3 WC, Bếp &amp; ĐH</span>
+          <span class="text-[11px] font-bold text-cyan-950">🌬️ Thông gió &amp; ĐH: Hút mùi 3 WC, Bếp &amp; 03 Bộ ĐH (PK 18k + P1/P2 9k · Theo tầng)</span>
           <input id="toggle-hvac" type="checkbox" checked class="sr-only peer" />
           <div class="w-9 h-5 shrink-0 bg-slate-300 rounded-full peer peer-checked:bg-cyan-600 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:w-4 after:h-4 after:rounded-full after:transition-transform peer-checked:after:translate-x-4"></div>
         </label>
         <label class="relative flex items-center justify-between gap-2 cursor-pointer bg-yellow-50 px-2.5 py-1.5 rounded-lg border border-yellow-300">
-          <span class="text-[11px] font-bold text-yellow-950">⚡ Phần Điện: 4 Công tơ B4, Ổ cắm, Công tắc &amp; Chiếu sáng</span>
+          <span class="text-[11px] font-bold text-yellow-950">⚡ Phần Điện: MSB-T1, 3 CT phòng, Đèn &amp; Chống sét (Theo Tầng 1 &amp; 2)</span>
           <input id="toggle-elec" type="checkbox" checked class="sr-only peer" />
           <div class="w-9 h-5 shrink-0 bg-slate-300 rounded-full peer peer-checked:bg-yellow-600 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:w-4 after:h-4 after:rounded-full after:transition-transform peer-checked:after:translate-x-4"></div>
         </label>
-        <label class="relative flex items-center justify-between gap-2 cursor-pointer bg-yellow-50/60 pl-5 pr-2.5 py-1 rounded-lg border border-dashed border-yellow-400">
-          <span class="text-[10.5px] font-semibold text-amber-950">↳ 🔌 Dây dẫn điện (Tắt dây vẫn hiện Ổ cắm &amp; Công tơ)</span>
+        <button id="btn-sidebar-night-mode" type="button" class="w-full py-1.5 px-2.5 rounded-lg text-[11px] font-extrabold bg-slate-900 hover:bg-indigo-950 text-amber-300 border border-indigo-500/70 shadow-sm transition flex items-center justify-center gap-1.5">
+          <span>🌙 Chế độ Buổi tối — Nhấn thử từng Công tắc &amp; Đèn</span>
+        </button>
+        <label class="relative flex items-center justify-between gap-2 cursor-pointer bg-amber-50 px-2.5 py-1.5 rounded-lg border border-amber-400">
+          <span class="text-[11px] font-bold text-amber-950">🔌 Dây dẫn điện: Tuyến âm tường T1 &amp; T2 (Theo tầng)</span>
           <input id="toggle-elec-routes" type="checkbox" class="sr-only peer" />
-          <div class="w-8 h-4 shrink-0 bg-slate-300 rounded-full peer peer-checked:bg-amber-600 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:w-3 after:h-3 after:rounded-full after:transition-transform peer-checked:after:translate-x-4"></div>
+          <div class="w-9 h-5 shrink-0 bg-slate-300 rounded-full peer peer-checked:bg-amber-600 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:w-4 after:h-4 after:rounded-full after:transition-transform peer-checked:after:translate-x-4"></div>
         </label>
         <label class="relative flex items-center justify-between gap-2 cursor-pointer bg-rose-50 px-2.5 py-1.5 rounded-lg border border-rose-300">
-          <span class="text-[11px] font-bold text-rose-950">📹 Camera (Cạnh Cơ – Điện): CAM-01 360° + Thẻ nhớ &amp; NVR</span>
+          <span class="text-[11px] font-bold text-rose-950">📹 Camera PoE: T1 (NVR, 1–4) &amp; T2 (5–6) (Theo tầng)</span>
           <input id="toggle-cctv" type="checkbox" checked class="sr-only peer" />
           <div class="w-9 h-5 shrink-0 bg-slate-300 rounded-full peer peer-checked:bg-rose-600 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:w-4 after:h-4 after:rounded-full after:transition-transform peer-checked:after:translate-x-4"></div>
         </label>
@@ -534,11 +783,6 @@
           <input id="toggle-struct-t2" type="checkbox" checked class="sr-only peer" />
           <div class="w-8 h-4 shrink-0 bg-slate-300 rounded-full peer peer-checked:bg-amber-600 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:w-3 after:h-3 after:rounded-full after:transition-transform peer-checked:after:translate-x-4"></div>
         </label>
-        <label class="relative flex items-center justify-between gap-2 cursor-pointer bg-sky-50 px-2.5 py-1.5 rounded-lg border border-sky-400">
-          <span class="text-[11px] font-bold text-sky-950">🗄️ 2 Bể ngầm: Bể nước 4,6m³ &amp; Bể phốt (Độc lập Kết cấu)</span>
-          <input id="toggle-undertanks" type="checkbox" checked class="sr-only peer" />
-          <div class="w-9 h-5 shrink-0 bg-slate-300 rounded-full peer peer-checked:bg-sky-600 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:w-4 after:h-4 after:rounded-full after:transition-transform peer-checked:after:translate-x-4"></div>
-        </label>
       </div>
 
       <!-- NHÓM 3. THÔNG SỐ KỸ THUẬT, TRỤC & CÔNG NĂNG NỘI THẤT -->
@@ -551,8 +795,13 @@
         </label>
         <label class="relative flex items-center justify-between gap-2 cursor-pointer bg-white px-2.5 py-1.5 rounded-lg border border-emerald-200">
           <span class="text-[11px] font-semibold text-emerald-950">📏 Kích thước Phòng, Dầm Cột &amp; Nhãn MEP</span>
-          <input id="toggle-dims" type="checkbox" checked class="sr-only peer" />
+          <input id="toggle-dims" type="checkbox" class="sr-only peer" />
           <div class="w-9 h-5 shrink-0 bg-slate-300 rounded-full peer peer-checked:bg-emerald-600 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:w-4 after:h-4 after:rounded-full after:transition-transform peer-checked:after:translate-x-4"></div>
+        </label>
+        <label class="relative flex items-center justify-between gap-2 cursor-pointer bg-teal-50/70 px-2.5 py-1.5 rounded-lg border border-teal-300">
+          <span class="text-[11px] font-bold text-teal-950">📐 Thước đo kích thước 3D (Chọn 2 điểm)</span>
+          <input id="toggle-measure" type="checkbox" class="sr-only peer" />
+          <div class="w-9 h-5 shrink-0 bg-slate-300 rounded-full peer peer-checked:bg-teal-600 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:w-4 after:h-4 after:rounded-full after:transition-transform peer-checked:after:translate-x-4"></div>
         </label>
         <label class="relative flex items-center justify-between gap-2 cursor-pointer bg-white px-2.5 py-1.5 rounded-lg border border-sky-200">
           <span class="text-[11px] font-semibold text-sky-950">💧 Mũi tên dốc thoát sàn WC</span>
@@ -560,10 +809,22 @@
           <div class="w-9 h-5 shrink-0 bg-slate-300 rounded-full peer peer-checked:bg-sky-600 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:w-4 after:h-4 after:rounded-full after:transition-transform peer-checked:after:translate-x-4"></div>
         </label>
         <label class="relative flex items-center justify-between gap-2 cursor-pointer bg-white px-2.5 py-1.5 rounded-lg border border-violet-200">
-          <span class="text-[11px] font-semibold text-violet-950">🧱 Ẩn trần WC T2 &amp; Téc 1500L để soi WC</span>
+          <span class="text-[11px] font-semibold text-violet-950">🧱 Ẩn trần WC T2 &amp; Téc nước để soi WC</span>
           <input id="toggle-hide-wc2roof" type="checkbox" class="sr-only peer" />
           <div class="w-9 h-5 shrink-0 bg-slate-300 rounded-full peer peer-checked:bg-violet-600 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:w-4 after:h-4 after:rounded-full after:transition-transform peer-checked:after:translate-x-4"></div>
         </label>
+        <div class="bg-cyan-50/70 p-2 rounded-lg border border-cyan-200 space-y-1">
+          <div class="text-[10px] font-bold uppercase text-cyan-900">So sánh Téc nước nóc WC P1 T2:</div>
+          <div class="grid grid-cols-2 gap-1">
+            <button data-tank-opt="1500" type="button" class="tank-opt-btn btn-active px-2 py-1 rounded-lg text-[10.5px] font-bold bg-white hover:bg-cyan-100 text-slate-800 border border-slate-200 transition">
+              🛢️ PA1: 1500L (F1140)
+            </button>
+            <button data-tank-opt="1200" type="button" class="tank-opt-btn px-2 py-1 rounded-lg text-[10.5px] font-bold bg-white hover:bg-cyan-100 text-slate-800 border border-slate-200 transition">
+              🛢️ PA2: 1200L (Ø980)
+            </button>
+          </div>
+          <div id="tank-opt-desc" class="text-[10px] text-cyan-950 leading-snug">PA1 1500L: Ø1.140 · 1.525×1.200×1.360 mm · Nặng ~1,55 tấn · Hở tôn 48cm · Hông thoáng 14cm.</div>
+        </div>
         <label class="relative flex items-center justify-between gap-2 cursor-pointer bg-white px-2.5 py-1.5 rounded-lg border border-slate-200">
           <span class="text-[11px] font-semibold text-slate-800">💬 Chú thích nổi 3D bám theo góc nhìn</span>
           <input id="toggle-labels" type="checkbox" class="sr-only peer" />
@@ -592,7 +853,7 @@
       <!-- NHÓM 4. 12 GÓC NHÌN KIỂM TRA NHANH (CÓ THỂ THU GỌN 1 CHẠM) -->
       <details open class="bg-white p-2.5 rounded-xl border border-slate-200 group">
         <summary class="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-700 cursor-pointer list-none flex items-center justify-between">
-          <span>4. Góc nhìn Nhanh &amp; Đứng Trong Phòng (21 Góc)</span>
+          <span>4. Góc nhìn Nhanh &amp; Đứng Trong Phòng (22 Góc)</span>
           <span class="text-slate-400 text-xs transition group-open:rotate-180">▼</span>
         </summary>
         <div class="grid grid-cols-1 gap-1 mt-2">
@@ -600,13 +861,16 @@
             <span>1️⃣ Tầng 1 Cắt tường 1,15m soi rõ Thiết bị</span><span class="text-[10px] font-bold">Mặc định F5</span>
           </button>
           <button data-cam="insideRoom1T2" type="button" class="cam-btn px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-950 transition text-left border border-indigo-300 flex justify-between items-center">
-            <span>👁️ Đứng trong Phòng 1 T2 xoay 360° (Đóng trần 2,82m)</span><span class="text-[10px] text-indigo-800 font-bold">Mắt người</span>
+            <span>👁️ Đứng trong Phòng 1 T2 xoay 360° (Đóng trần 2,70m)</span><span class="text-[10px] text-indigo-800 font-bold">Mắt người</span>
           </button>
           <button data-cam="insideRoom2T2" type="button" class="cam-btn px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-950 transition text-left border border-indigo-300 flex justify-between items-center">
-            <span>👁️ Đứng trong Phòng 2 T2 xoay 360° (Đóng trần 2,82m)</span><span class="text-[10px] text-indigo-800 font-bold">Mắt người</span>
+            <span>👁️ Đứng trong Phòng 2 T2 xoay 360° (Đóng trần 2,70m)</span><span class="text-[10px] text-indigo-800 font-bold">Mắt người</span>
           </button>
           <button data-cam="insideLivingT1" type="button" class="cam-btn px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-950 transition text-left border border-emerald-300 flex justify-between items-center">
             <span>👁️ Đứng trong Phòng khách &amp; Bếp T1 xoay 360°</span><span class="text-[10px] text-emerald-800 font-bold">Mắt người</span>
+          </button>
+          <button data-cam="frontGlassDoorT1" type="button" class="cam-btn px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-sky-50 hover:bg-sky-100 text-sky-950 transition text-left border border-sky-300 flex justify-between items-center">
+            <span>🪟 Soi Cửa kính T1: 2 vách 900 + 2 cánh trượt 900 (Cửa cuốn 0%)</span><span class="text-[10px] text-sky-800 font-bold">Cửa chính</span>
           </button>
           <button data-cam="wc1Closeup" type="button" class="cam-btn px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-cyan-50 hover:bg-cyan-100 text-cyan-950 transition text-left border border-cyan-300 flex justify-between items-center">
             <span>🚿 Soi cận cảnh bên trong Nhà vệ sinh Tầng 1</span><span class="text-[10px] text-cyan-800 font-bold">Cắt 0,85m</span>
@@ -621,7 +885,7 @@
             <span>👁️ Đứng ngay trong WC Phòng 2 T2 xoay 360°</span><span class="text-[10px] text-cyan-800 font-bold">Trong WC P2</span>
           </button>
           <button data-cam="elecMetersOverview" type="button" class="cam-btn px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-yellow-50 hover:bg-yellow-100 text-yellow-950 transition text-left border border-yellow-300 flex justify-between items-center">
-            <span>⚡ Tủ Tổng Trục B–4, 4 Công Tơ Điện &amp; 3 Công Tơ Nước</span><span class="text-[10px] text-amber-800 font-bold">Cho thuê</span>
+            <span>⚡ Tủ Tổng MSB-T1 (C6–CB1), CT Phòng &amp; 3 Công Tơ Nước</span><span class="text-[10px] text-amber-800 font-bold">Cho thuê</span>
           </button>
           <button data-cam="cctvOverview" type="button" class="cam-btn px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-sky-50 hover:bg-sky-100 text-sky-950 transition text-left border border-sky-300 flex justify-between items-center">
             <span>📹 6 Camera An Ninh PoE, Tủ NVR B–4 &amp; Tuyến Dây Nguồn Tổng</span><span class="text-[10px] text-sky-800 font-bold">6 Góc Cam</span>
@@ -645,7 +909,7 @@
             <span>🔎 Nút Cột 3-A/3-B, Dầm DP-T2A &amp; HKT2</span><span class="text-[10px] text-sky-800 font-bold">WC P2</span>
           </button>
           <button data-cam="stairClose" type="button" class="cam-btn px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-teal-50 hover:bg-teal-100 text-teal-950 transition text-left border border-teal-200 flex justify-between items-center">
-            <span>🪜 Cầu thang chữ U 21 bậc Sinh (Cao 3,60m)</span><span class="text-[10px] text-teal-800 font-bold">8+6+6+1</span>
+            <span>🪜 Cầu thang chữ U 21 bậc Sinh (Cao 3,60m)</span><span class="text-[10px] text-teal-800 font-bold">9+6+5+1</span>
           </button>
           <button data-cam="kitchenDimT1" type="button" class="cam-btn px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-amber-50/60 hover:bg-amber-100/70 text-slate-900 transition text-left border border-amber-200 flex justify-between items-center">
             <span>🍳 Cận cảnh Tủ bếp chữ L chi tiết &amp; Thiết bị</span><span class="text-[10px] text-amber-800 font-bold">Bếp T1</span>
@@ -657,13 +921,19 @@
             <span>📏 Mặt bằng Tầng 2 (Cắt tường 1m)</span><span class="text-[10px] text-slate-500 font-semibold">Tầng 2</span>
           </button>
           <button data-cam="p2DoubleWin" type="button" class="cam-btn px-2.5 py-1.5 rounded-xl text-[11px] font-medium bg-white hover:bg-slate-50 transition text-left border border-slate-200 flex justify-between items-center">
-            <span>🪟 Cửa sổ đôi P2 ôm Cột 3-A &amp; Ống hút mùi</span><span class="text-[10px] text-slate-500 font-semibold">Mặt 8m</span>
+            <span>🪟 CS trượt dọc P2 [CS1-P2] &amp; Ống hút mùi</span><span class="text-[10px] text-slate-500 font-semibold">Mặt 8m</span>
           </button>
           <button data-cam="sideDoorT1" type="button" class="cam-btn px-2.5 py-1.5 rounded-xl text-[11px] font-medium bg-white hover:bg-slate-50 transition text-left border border-slate-200 flex justify-between items-center">
             <span>🚪 Cửa ngách T1 (0,80×2,20m)</span><span class="text-[10px] text-slate-500 font-semibold">Ngõ 8m</span>
           </button>
           <button data-cam="underCeilingUp" type="button" class="cam-btn px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-violet-50 hover:bg-violet-100 text-violet-950 transition text-left border border-violet-300 flex justify-between items-center">
-            <span>🔼 Ngước nhìn từ dưới lên soi Gầm Trần &amp; Hệ Dầm Sàn</span><span class="text-[10px] text-violet-800 font-bold">Dưới trần</span>
+            <span>🔼 Ngước nhìn từ dưới lên soi Trần 600×600 T1 (+3,00m) &amp; Hệ Dầm Sàn</span><span class="text-[10px] text-violet-800 font-bold">Trần T1</span>
+          </button>
+          <button data-cam="floorXrayPipesT2" type="button" class="cam-btn px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-sky-50 hover:bg-sky-100 text-sky-950 transition text-left border border-sky-300 flex justify-between items-center">
+            <span>🔍 Xuyên thấu Sàn T2: Soi ống thoát Bếp mini P1/P2 &amp; Lavabo</span><span class="text-[10px] text-sky-800 font-bold">Xuyên sàn</span>
+          </button>
+          <button data-cam="beamsCeilT1Check" type="button" class="cam-btn px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-amber-50 hover:bg-amber-100 text-amber-950 transition text-left border border-amber-300 flex justify-between items-center">
+            <span>🔍 Soi Khe hở Dầm Sàn T2 – Trần T1 (+3m) &amp; Ống</span><span class="text-[10px] text-amber-800 font-bold">Soi ống T2</span>
           </button>
           <button data-cam="exterior" type="button" class="cam-btn px-2.5 py-1.5 rounded-xl text-[11px] font-medium bg-white hover:bg-slate-50 transition text-left border border-slate-200 flex justify-between items-center">
             <span>🏠 Phối cảnh ngoại thất hoàn thiện &amp; Mái</span><span class="text-[10px] text-slate-500 font-semibold">Ngoại thất</span>
@@ -678,9 +948,22 @@
           <span class="text-slate-400 text-xs transition group-open:rotate-180">▼</span>
         </summary>
         <div class="space-y-2.5 mt-2.5">
-          <button id="btn-toggle-doors" type="button" class="w-full py-2 px-3 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-700 text-white shadow-sm transition">
-            🚪 Đóng tất cả cửa (Trượt T1–T2 &amp; Cửa WC)
-          </button>
+          <div class="space-y-1.5">
+            <button id="btn-toggle-doors" type="button" aria-pressed="true" class="w-full py-2 px-3 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-700 text-white shadow-sm transition">
+              🚪 Đóng tất cả cửa (WC · Cửa chính · Cửa sổ)
+            </button>
+            <div class="grid grid-cols-3 gap-1">
+              <button id="btn-toggle-wc-doors" type="button" aria-pressed="true" class="btn-active px-1.5 py-1.5 rounded-lg text-[10.5px] font-bold bg-white hover:bg-cyan-50 text-slate-800 border border-cyan-300 transition">
+                🚽 WC: Mở
+              </button>
+              <button id="btn-toggle-main-doors" type="button" aria-pressed="true" class="btn-active px-1.5 py-1.5 rounded-lg text-[10.5px] font-bold bg-white hover:bg-amber-50 text-slate-800 border border-amber-300 transition">
+                🚪 Chính: Mở
+              </button>
+              <button id="btn-toggle-windows" type="button" aria-pressed="true" class="btn-active px-1.5 py-1.5 rounded-lg text-[10.5px] font-bold bg-white hover:bg-emerald-50 text-slate-800 border border-emerald-300 transition">
+                🪟 Sổ: Mở
+              </button>
+            </div>
+          </div>
 
           <div>
             <div class="text-[10.5px] font-semibold text-slate-700 mb-1">Mẫu Đá lát sàn &amp; Nắp thăm âm (600 × 600 mm)</div>
@@ -703,6 +986,14 @@
           <div class="space-y-1.5">
             <button id="btn-toggle-shutter" type="button" class="w-full py-1.5 px-3 rounded-xl text-[11px] font-bold bg-slate-800 hover:bg-slate-900 text-white shadow-sm transition">
               🕹️ Bấm Đóng kín Cửa cuốn tự động (100%)
+            </button>
+            <div class="grid grid-cols-3 gap-1">
+              <button data-shutter-preset="0" type="button" class="shutter-preset-btn px-1.5 py-1 rounded-lg text-[10px] font-bold bg-white hover:bg-emerald-50 text-emerald-900 border border-emerald-300 transition">⬆️ Kéo hết 0%</button>
+              <button data-shutter-preset="24" type="button" class="shutter-preset-btn btn-active px-1.5 py-1 rounded-lg text-[10px] font-bold bg-white hover:bg-amber-50 text-amber-900 border border-amber-300 transition">🌤️ Hé 24%</button>
+              <button data-shutter-preset="100" type="button" class="shutter-preset-btn px-1.5 py-1 rounded-lg text-[10px] font-bold bg-white hover:bg-slate-100 text-slate-900 border border-slate-300 transition">⬇️ Hạ kín 100%</button>
+            </div>
+            <button id="btn-inspect-glass-door" type="button" class="w-full py-1.5 px-3 rounded-xl text-[11px] font-bold bg-sky-600 hover:bg-sky-700 text-white shadow-sm transition">
+              🪟 Soi cận cảnh Cửa kính bên trong (Đóng/Mở 2 cánh 900)
             </button>
             <div>
               <div class="flex justify-between text-[10.5px] font-semibold text-slate-700">
@@ -729,10 +1020,11 @@
 
           <div class="border-t border-slate-200 pt-2 space-y-1.5">
             <div class="text-[10.5px] font-bold text-amber-900">Ánh sáng &amp; Độ đậm nét viền</div>
-            <div class="grid grid-cols-3 gap-1">
+            <div class="grid grid-cols-2 gap-1">
               <button data-light="balanced" type="button" class="light-btn btn-active px-1.5 py-1.5 rounded-lg text-[10.5px] font-bold bg-white text-slate-800 border border-amber-200 transition">🌤️ Dịu rõ</button>
               <button data-light="warm" type="button" class="light-btn px-1.5 py-1.5 rounded-lg text-[10.5px] font-bold bg-white text-slate-800 border border-amber-200 transition">☀️ Nắng ấm</button>
               <button data-light="studio" type="button" class="light-btn px-1.5 py-1.5 rounded-lg text-[10.5px] font-bold bg-white text-slate-800 border border-amber-200 transition">💡 Sáng rõ</button>
+              <button data-light="night" type="button" class="light-btn px-1.5 py-1.5 rounded-lg text-[10.5px] font-bold bg-slate-900 text-amber-300 border border-indigo-500/70 transition">🌙 Buổi tối</button>
             </div>
             <div>
               <div class="flex justify-between text-[10.5px] font-semibold text-amber-950">
@@ -769,7 +1061,7 @@
             <span>2️⃣ PDF Tờ 2: Đường ống Nước, Bể phốt &amp; Bể ngầm</span><span class="text-[9.5px] font-extrabold text-sky-800">⬇️ Thợ nước</span>
           </a>
           <a href="Ban_Ve_T1_03_He_Thong_Dien_4_Cong_To.pdf" download="Ban_Ve_T1_03_He_Thong_Dien_4_Cong_To.pdf" class="py-1.5 px-2.5 rounded-lg text-[10.5px] font-bold bg-yellow-50 hover:bg-yellow-100 text-amber-950 border border-yellow-300 transition flex items-center justify-between">
-            <span>3️⃣ PDF Tờ 3: Điện Tầng 1, Tủ Trục B4 &amp; Công tơ</span><span class="text-[9.5px] font-extrabold text-amber-800">⬇️ Thợ điện</span>
+            <span>3️⃣ PDF Tờ 3: Điện Tầng 1, Tủ MSB-T1 (C6–CB1) &amp; Công tơ</span><span class="text-[9.5px] font-extrabold text-amber-800">⬇️ Thợ điện</span>
           </a>
           <a href="Ban_Ve_T1_04_Mat_Cat_Chi_Tiet_Tu_Bep.pdf" download="Ban_Ve_T1_04_Mat_Cat_Chi_Tiet_Tu_Bep.pdf" class="py-1.5 px-2.5 rounded-lg text-[10.5px] font-bold bg-white hover:bg-emerald-50 text-emerald-950 border border-emerald-200 transition flex items-center justify-between">
             <span>4️⃣ PDF Tờ 4: Mặt cắt Cao 3,6m &amp; Chi tiết Tủ bếp</span><span class="text-[9.5px] font-extrabold text-emerald-800">⬇️ Tải lẻ</span>
@@ -779,8 +1071,79 @@
           📦 Tải Trọn Bộ 4 Tờ PDF Tầng 1 (Gộp 1 File)
         </a>
         <a href="Ban_Ve_Thi_Cong_2D_Tang_1.html" target="_blank" class="w-full py-1.5 px-3 rounded-xl text-[11px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition flex items-center justify-center gap-1.5">
-          🔍 Mở Cửa sổ Xem 2D (Ctrl+Lăn chuột Zoom &amp; Kéo)
+          🔍 Mở Chế độ Xem 2D Chung (T1 + T2 + SĐ Điện)
         </a>
+        <a href="Ban_Ve_Thi_Cong_2D_Tang_1.html?print=1" target="_blank" class="w-full py-1.5 px-3 rounded-xl text-[11px] font-extrabold bg-violet-600 hover:bg-violet-700 text-white shadow-sm transition flex items-center justify-center gap-1.5">
+          🖨️ Chọn Từng Tờ &amp; In Gộp 1 File PDF Chung
+        </a>
+        <a href="Ban_Ve_Thi_Cong_2D_Toan_Nha_16_To.pdf" download="Ban_Ve_Thi_Cong_2D_Toan_Nha_16_To.pdf" class="w-full py-1.5 px-3 rounded-xl text-[11px] font-extrabold bg-slate-800 hover:bg-slate-900 text-white shadow-sm transition flex items-center justify-center gap-1.5">
+          📦 Tải Trọn Bộ 16 Tờ PDF Toàn Nhà (T1 + T2 + SĐ + Tủ + KC2)
+        </a>
+        <div class="pt-2 mt-1 border-t border-slate-200 space-y-1.5">
+          <p class="text-[10.5px] font-extrabold text-amber-800 uppercase tracking-wide">🏗️ Hồ sơ 2D Chi tiết Kết cấu &amp; Đan sắt Tầng 2 (TCVN)</p>
+          <a href="Ban_Ve_KC2_01_Mat_Bang_Ket_Cau_Dam_Cot_Tang_2.pdf" download="Ban_Ve_KC2_01_Mat_Bang_Ket_Cau_Dam_Cot_Tang_2.pdf" class="py-1.5 px-2.5 rounded-lg text-[10.5px] font-bold bg-white hover:bg-amber-50 text-amber-950 border border-amber-200 transition flex items-center justify-between">
+            <span>1️⃣ KC2-01: MB Kết cấu Dầm – Cột &amp; Téc 1500L</span><span class="text-[9.5px] font-extrabold text-amber-800">⬇️ PDF</span>
+          </a>
+          <a href="Ban_Ve_KC2_02_Mat_Bang_Dan_Sat_San_Ban_Cong_Lo_Thang.pdf" download="Ban_Ve_KC2_02_Mat_Bang_Dan_Sat_San_Ban_Cong_Lo_Thang.pdf" class="py-1.5 px-2.5 rounded-lg text-[10.5px] font-bold bg-white hover:bg-cyan-50 text-cyan-950 border border-cyan-200 transition flex items-center justify-between">
+            <span>2️⃣ KC2-02: Đan sắt Sàn · Ban công · Lỗ thang</span><span class="text-[9.5px] font-extrabold text-cyan-800">⬇️ PDF</span>
+          </a>
+          <a href="Ban_Ve_KC2_03_Mat_Dung_Khung_Chi_Tiet_Sat_Cot_Rau_Cho.pdf" download="Ban_Ve_KC2_03_Mat_Dung_Khung_Chi_Tiet_Sat_Cot_Rau_Cho.pdf" class="py-1.5 px-2.5 rounded-lg text-[10.5px] font-bold bg-white hover:bg-rose-50 text-rose-950 border border-rose-200 transition flex items-center justify-between">
+            <span>3️⃣ KC2-03: Mặt đứng Khung · Cột · Râu chờ T3</span><span class="text-[9.5px] font-extrabold text-rose-800">⬇️ PDF</span>
+          </a>
+          <a href="Ban_Ve_KC2_04_Chi_Tiet_Dan_Sat_Dam_Bang_Thong_Ke_Thep.pdf" download="Ban_Ve_KC2_04_Chi_Tiet_Dan_Sat_Dam_Bang_Thong_Ke_Thep.pdf" class="py-1.5 px-2.5 rounded-lg text-[10.5px] font-bold bg-white hover:bg-emerald-50 text-emerald-950 border border-emerald-200 transition flex items-center justify-between">
+            <span>4️⃣ KC2-04: Sắt Dầm &amp; Bảng Thống kê Thép T2</span><span class="text-[9.5px] font-extrabold text-emerald-800">⬇️ PDF</span>
+          </a>
+          <a href="Ban_Ve_2D_Chi_Tiet_Ket_Cau_Tang_2.pdf" download="Ban_Ve_2D_Chi_Tiet_Ket_Cau_Tang_2.pdf" class="w-full py-1.5 px-3 rounded-xl text-[11px] font-extrabold bg-amber-600 hover:bg-amber-700 text-white shadow-sm transition flex items-center justify-center gap-1.5">
+            📦 Tải Trọn Bộ 4 Tờ Kết cấu T2 (Gộp 1 File PDF)
+          </a>
+          <a href="Ban_Ve_2D_Chi_Tiet_Ket_Cau_Tang_2.html" target="_blank" class="w-full py-1.5 px-3 rounded-xl text-[11px] font-bold bg-amber-800 hover:bg-amber-900 text-white shadow-sm transition flex items-center justify-center gap-1.5">
+            🔍 Xem Vector Kết cấu &amp; Đan sắt Tầng 2 (Zoom 800%)
+          </a>
+        </div>
+        <div class="pt-2 mt-1 border-t border-slate-200 space-y-1.5">
+          <p class="text-[10.5px] font-extrabold text-rose-800 uppercase tracking-wide">📐 Hồ sơ Bản vẽ Thi công 2D Tầng 2 (Mới nhất)</p>
+          <a href="Ban_Ve_T2_01_Kien_Truc_Noi_That_Dam_San.pdf" download="Ban_Ve_T2_01_Kien_Truc_Noi_That_Dam_San.pdf" class="py-1.5 px-2.5 rounded-lg text-[10.5px] font-bold bg-white hover:bg-rose-50 text-rose-950 border border-rose-200 transition flex items-center justify-between">
+            <span>1️⃣ PDF T2-01: Kiến trúc, Nội thất &amp; Cột Tầng 2</span><span class="text-[9.5px] font-extrabold text-rose-800">⬇️ Thợ xây</span>
+          </a>
+          <a href="Ban_Ve_T2_02_Cap_Thoat_Nuoc_Thong_Gio.pdf" download="Ban_Ve_T2_02_Cap_Thoat_Nuoc_Thong_Gio.pdf" class="py-1.5 px-2.5 rounded-lg text-[10.5px] font-bold bg-white hover:bg-sky-50 text-sky-950 border border-sky-200 transition flex items-center justify-between">
+            <span>2️⃣ PDF T2-02: Cấp thoát nước, Téc 1500L &amp; Thông gió</span><span class="text-[9.5px] font-extrabold text-sky-800">⬇️ Thợ nước</span>
+          </a>
+          <a href="Ban_Ve_T2_03_He_Thong_Dien_Chong_Set.pdf" download="Ban_Ve_T2_03_He_Thong_Dien_Chong_Set.pdf" class="py-1.5 px-2.5 rounded-lg text-[10.5px] font-bold bg-white hover:bg-amber-50 text-amber-950 border border-amber-200 transition flex items-center justify-between">
+            <span>3️⃣ PDF T2-03: Hệ thống Điện Tầng 2 &amp; Chống sét</span><span class="text-[9.5px] font-extrabold text-amber-800">⬇️ Thợ điện</span>
+          </a>
+          <a href="Ban_Ve_T2_04_Ket_Cau_Mai_Ton_Tran_Gia.pdf" download="Ban_Ve_T2_04_Ket_Cau_Mai_Ton_Tran_Gia.pdf" class="py-1.5 px-2.5 rounded-lg text-[10.5px] font-bold bg-white hover:bg-emerald-50 text-emerald-950 border border-emerald-200 transition flex items-center justify-between">
+            <span>4️⃣ PDF T2-04: Mặt cắt, Kết cấu Mái tôn &amp; Trần giả</span><span class="text-[9.5px] font-extrabold text-emerald-800">⬇️ Tải lẻ</span>
+          </a>
+          <a href="Ban_Ve_Thi_Cong_2D_Tang_2.pdf" download="Ban_Ve_Thi_Cong_2D_Tang_2.pdf" class="w-full py-1.5 px-3 rounded-xl text-[11px] font-extrabold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition flex items-center justify-center gap-1.5">
+            📦 Tải Trọn Bộ 4 Tờ PDF Tầng 2 (Gộp 1 File)
+          </a>
+        </div>
+        <div class="pt-2 mt-1 border-t border-slate-200 space-y-1.5">
+          <p class="text-[10.5px] font-extrabold text-amber-800 uppercase tracking-wide">⚡ Sơ đồ Điện &amp; Chi tiết 03 Tủ điện (TĐ-01..03)</p>
+          <a href="So_Do_Nguyen_Ly_Dien_Toan_Nha.pdf" download="So_Do_Nguyen_Ly_Dien_Toan_Nha.pdf" class="w-full py-1.5 px-3 rounded-xl text-[11px] font-extrabold bg-yellow-600 hover:bg-yellow-700 text-white shadow-sm transition flex items-center justify-center gap-1.5">
+            📄 Tải PDF Sơ đồ Nguyên lý Điện Toàn nhà (A4)
+          </a>
+          <a href="Ban_Ve_Chi_Tiet_Tu_Dien_Va_Bang_Thiet_Bi.pdf" download="Ban_Ve_Chi_Tiet_Tu_Dien_Va_Bang_Thiet_Bi.pdf" class="w-full py-1.5 px-3 rounded-xl text-[11px] font-extrabold bg-teal-600 hover:bg-teal-700 text-white shadow-sm transition flex items-center justify-center gap-1.5">
+            🔌 PDF Chi tiết 3 Tủ Điện &amp; Bảng Mã (3 tờ A4)
+          </a>
+          <a href="Ban_Ve_Chi_Tiet_Tu_Dien_Va_Bang_Thiet_Bi.html" target="_blank" class="w-full py-1.5 px-3 rounded-xl text-[11px] font-bold bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm transition flex items-center justify-center gap-1.5">
+            🔍 Xem Chi tiết Tủ điện &amp; Bảng Công tắc/Đèn/Ổ cắm
+          </a>
+        </div>
+        <div class="pt-2 mt-1 border-t border-slate-200 space-y-1.5">
+          <p class="text-[10.5px] font-extrabold text-orange-800 uppercase tracking-wide">🍳 Bản vẽ 2D Tủ kệ &amp; Khu Bếp (KT-BEP-01)</p>
+          <a href="Ban_Ve_2D_Chi_Tiet_Tu_Ke_Khu_Bep.pdf" download="Ban_Ve_2D_Chi_Tiet_Tu_Ke_Khu_Bep.pdf" class="py-1.5 px-2.5 rounded-lg text-[10.5px] font-bold bg-white hover:bg-orange-50 text-orange-950 border border-orange-200 transition flex items-center justify-between">
+            <span>📄 KT-BEP-01: Chi tiết Tủ kệ &amp; Khu Bếp</span><span class="text-[9.5px] font-extrabold text-orange-800">⬇️ PDF</span>
+          </a>
+          <a href="Ban_Ve_2D_Chi_Tiet_Tu_Ke_Khu_Bep.html" target="_blank" class="w-full py-1.5 px-3 rounded-xl text-[11px] font-bold bg-orange-700 hover:bg-orange-800 text-white shadow-sm transition flex items-center justify-center gap-1.5">
+            🔍 Xem Vector 2D Tủ kệ &amp; Khu Bếp
+          </a>
+        </div>
+        <div class="pt-2 mt-1 border-t border-emerald-200">
+          <button id="btn-sidebar-open-2d-hub" type="button" class="w-full py-2 px-3 rounded-xl text-[11.5px] font-extrabold bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm transition flex items-center justify-center gap-1.5">
+            🗂️ Mở Kho Tất cả Ứng dụng &amp; Xuất 2D
+          </button>
+        </div>
       </div>
 
       <button id="sidebar-bottom-close" type="button" class="w-full py-2 rounded-xl text-xs font-bold bg-slate-200 hover:bg-slate-300 text-slate-800 transition">
@@ -790,23 +1153,26 @@
   </aside>
 
   <!-- NẠP THƯ VIỆN THREE.JS & CÁC MÔ-ĐUN ĐÃ TÁCH RIÊNG -->
-  <script src="js/core/three-loader.js?v=36"></script>
-  <script src="js/core/constants.js?v=36"></script>
-  <script src="js/core/materials-helpers.js?v=36"></script>
+  <script src="js/core/three-loader.js?v=209569c5"></script>
+  <script src="js/core/constants.js?v=847e52c8"></script>
+  <script src="js/core/materials-helpers.js?v=de3d9be6"></script>
 
   <!-- 7 Mô-đun chuyên ngành + Mô-đun Trục & Kích thước -->
-  <script src="js/modules/structure.js?v=36"></script>
-  <script src="js/modules/architecture.js?v=36"></script>
-  <script src="js/modules/roof-ceiling.js?v=36"></script>
-  <script src="js/modules/mechanical.js?v=36"></script>
-  <script src="js/modules/electrical.js?v=36"></script>
-  <script src="js/modules/sanitary.js?v=36"></script>
-  <script src="js/modules/furniture.js?v=36"></script>
-  <script src="js/modules/dimensions-labels.js?v=36"></script>
+  <script src="js/modules/structure.js?v=e229cdbe"></script>
+  <script src="js/modules/architecture.js?v=b177b256"></script>
+  <script src="js/modules/roof-ceiling.js?v=7b7298bf"></script>
+  <script src="js/modules/mechanical.js?v=bbd464f6"></script>
+  <script src="js/modules/electrical.js?v=25f85723"></script>
+  <script src="js/modules/sanitary.js?v=eef03b16"></script>
+  <script src="js/modules/furniture.js?v=a5e358fc"></script>
+  <script src="js/modules/dimensions-labels.js?v=f39c7ee2"></script>
 
   <!-- Bộ điều khiển giao diện & Khởi chạy -->
-  <script src="js/ui/camera-controls.js?v=36"></script>
-  <script src="js/ui/panel-controls.js?v=36"></script>
-  <script src="js/main.js?v=36"></script>
+  <script src="js/ui/camera-controls.js?v=630a4f75"></script>
+  <script src="js/ui/panel-controls.js?v=d26892ab"></script>
+  <script src="js/ui/measure-tool.js?v=1eb939c3"></script>
+  <script src="js/ui/night-switch-mode.js?v=f90be277"></script>
+  <script src="js/ui/embedded-2d-hub.js?v=5c0401cb"></script>
+  <script src="js/main.js?v=41d7a9b2"></script>
 </body>
 </html>
